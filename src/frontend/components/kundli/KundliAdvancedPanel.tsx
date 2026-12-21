@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Planet } from "src/backend/services/constants/Planet";
 import type { KundliData } from "src/backend/services/Kundli";
 import {
@@ -6,6 +5,7 @@ import {
     getKundliHouses,
     getNakshatraTara,
     getSpecialLagnas,
+    type KarakaMode,
     nakshatraPada,
 } from "src/backend/services/KundliDetails";
 import { DMS } from "src/backend/services/utils";
@@ -18,8 +18,15 @@ function fields(planet: Planet) {
         planet.nakshatra.name.hindi + " " + nakshatraPada(planet.nakshatra),
     ];
 }
-export default function KundliAdvancedPanel({ data }: { data: KundliData }) {
-    const [mode, setMode] = useState<"seven" | "sevenRahu" | "eight">("seven");
+export default function KundliAdvancedPanel({
+    data,
+    mode,
+    setMode,
+}: {
+    data: KundliData;
+    mode: KarakaMode;
+    setMode: (mode: KarakaMode) => void;
+}) {
     const houses = getKundliHouses(data);
     const karakas = getCharaKarakas(data.planets, mode);
     let specialLagnas: ReturnType<typeof getSpecialLagnas> = [];

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { KundliData } from "src/backend/services/Kundli";
 import { getKundliStrength } from "src/backend/services/KundliStrength";
 import ReportTable from "src/frontend/components/kundli/ReportTable";
@@ -21,10 +21,19 @@ function statusBadge({ ratio, status }: { ratio: number; status: string }) {
     );
 }
 
-export default function KundliBalaReport({ data }: { data: KundliData }) {
+export interface BalaReportProps {
+    data: KundliData;
+    extended: boolean;
+    setExtended: (extended: boolean) => void;
+}
+
+export default function KundliBalaReport({
+    data,
+    extended,
+    setExtended,
+}: BalaReportProps) {
     const report = useMemo(() => getKundliStrength(data), [data]);
     const { grahas, wars, lords } = report;
-    const [extended, setExtended] = useState(true);
     const houses = extended ? report.houses : report.classicalHouses;
     const leaders = grahas.filter(row => row.rank === 1);
     const topHouses = houses.filter(row => row.rank === 1);

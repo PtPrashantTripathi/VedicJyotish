@@ -162,9 +162,11 @@ export function getChalit(
     return { houses, placements };
 }
 
+export type KarakaMode = "seven" | "sevenRahu" | "eight";
+
 export function getCharaKarakas(
     planets: KundliData["planets"],
-    mode: "seven" | "sevenRahu" | "eight"
+    mode: KarakaMode
 ) {
     const bodies =
         mode !== "seven" ? [...classical, "Rahu" as const] : classical;
@@ -380,7 +382,11 @@ export function getKundliTransits(datetime: DateTime<true>, data: KundliData) {
         data.node,
         data.timeBasis
     );
-    const rows = getPlanetDetails(transit.planets)
+    return getKundliPositions(transit, data);
+}
+
+export function getKundliPositions(chart: KundliData, natal = chart) {
+    const rows = getPlanetDetails(chart.planets)
         .filter(
             ({ planet }) =>
                 ["Saptagraha", "Chhayagraha", "Bahyagraha"].includes(
@@ -403,17 +409,17 @@ export function getKundliTransits(datetime: DateTime<true>, data: KundliData) {
                           : "Direct",
                 outer:
                     planet.type === "Bahyagraha"
-                        ? outerHouses(planet, transit.planets.Ascendant)
+                        ? outerHouses(planet, chart.planets.Ascendant)
                         : undefined,
                 fromLagna: getHouse(
                     sign.rasi_num,
-                    data.planets.Ascendant.rasi.rasi_num
+                    natal.planets.Ascendant.rasi.rasi_num
                 ).num,
                 fromMoon: getHouse(
                     sign.rasi_num,
-                    data.planets.Moon.rasi.rasi_num
+                    natal.planets.Moon.rasi.rasi_num
                 ).num,
             };
         });
-    return { rows, panchang: getNatalPanchang(transit) };
+    return { rows, panchang: getNatalPanchang(chart) };
 }

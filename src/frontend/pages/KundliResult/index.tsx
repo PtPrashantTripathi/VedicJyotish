@@ -15,14 +15,18 @@ import { Kundli, type LunarNode } from "src/backend/services/Kundli";
 import {
     type DagdhaMethod,
     defaultDagdhaMethod,
+    type KarakaMode,
 } from "src/backend/services/KundliDetails";
 import { DMS } from "src/backend/services/utils";
 import ChartInfoTable from "src/frontend/components/ChartInfoTable";
 import KundliAdvancedPanel from "src/frontend/components/kundli/KundliAdvancedPanel";
 import KundliBirthSummary from "src/frontend/components/kundli/KundliBirthSummary";
+import KundliDownload from "src/frontend/components/kundli/KundliDownload";
 import KundliHousesPanel from "src/frontend/components/kundli/KundliHousesPanel";
 import KundliStrengthPanel from "src/frontend/components/kundli/KundliStrengthPanel";
-import KundliTransitPanel from "src/frontend/components/kundli/KundliTransitPanel";
+import KundliTransitPanel, {
+    type TransitInput,
+} from "src/frontend/components/kundli/KundliTransitPanel";
 import KundliVargaPanel from "src/frontend/components/kundli/KundliVargaPanel";
 import KundliChartSVG from "src/frontend/components/KundliChartSVG";
 import KundliYogPhala from "src/frontend/components/KundliYogPhala";
@@ -38,7 +42,13 @@ export default function KundliResult() {
     const [timeBasis, setTimeBasis] = useState<"civil" | "ut1">("civil");
     const [dagdhaMethod, setDagdhaMethod] =
         useState<DagdhaMethod>(defaultDagdhaMethod);
+    const [karakaMode, setKarakaMode] = useState<KarakaMode>("seven");
+    const [extendedBhava, setExtendedBhava] = useState(true);
+    const [transit, setTransit] = useState<TransitInput>();
     const { date, time, tznm, lon, lat } = session.searchParams;
+    const transitAt =
+        transit &&
+        DateTime.fromISO(`${transit.date}T${transit.time}`, { zone: tznm });
     const kundliData = useMemo(
         () =>
             Kundli(
@@ -109,6 +119,17 @@ export default function KundliResult() {
     const [selectedTab, setSelectedTab] =
         useState<keyof typeof tabs>("overview");
 
+    function selectTab(id: string) {
+        if (id === "transit" && !transit) {
+            const now = DateTime.now().setZone(tznm);
+            setTransit({
+                date: now.toFormat("yyyy-MM-dd"),
+                time: now.toFormat("HH:mm:ss"),
+            });
+        }
+        setSelectedTab(id);
+    }
+
     return (
         <div
             id="phaladesh-page"
@@ -122,8 +143,8 @@ export default function KundliResult() {
                         border: "1px solid var(--c-border-s)",
                         boxShadow: "0 4px 20px rgba(125,27,46,0.15)",
                     }}>
-                    <div className="tool-page-banner kundli-result-banner">
-                        <div className="flex items-start gap-3">
+                    <div className="tool-page-banner kundli-result-banner flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex min-w-0 items-start gap-3">
                             <ToolLink
                                 page="KundliForm"
                                 className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 text-white transition hover:bg-white/15"
@@ -131,7 +152,7 @@ export default function KundliResult() {
                                 title="Edit birth details">
                                 ←
                             </ToolLink>
-                            <div>
+                            <div className="min-w-0 break-words">
                                 <p className="text-[10px] font-semibold tracking-widest text-white/60 uppercase">
                                     जन्म कुंडली विश्लेषण
                                 </p>
@@ -145,6 +166,14 @@ export default function KundliResult() {
                                 </p>
                             </div>
                         </div>
+                        <KundliDownload
+                            data={kundliData}
+                            name={session.searchParams.user}
+                            transitAt={transitAt}
+                            dagdhaMethod={dagdhaMethod}
+                            karakaMode={karakaMode}
+                            extendedBhava={extendedBhava}
+                        />
                     </div>
 
                     {/* Quick facts row */}
@@ -222,9 +251,7 @@ export default function KundliResult() {
                         <button
                             key={id}
                             aria-pressed={selectedTab === id}
-                            onClick={() =>
-                                setSelectedTab(id as keyof typeof tabs)
-                            }
+                            onClick={() => selectTab(id)}
                             className="flex shrink-0 items-center gap-1.5 px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-all"
                             style={{
                                 borderBottom:
@@ -407,14 +434,27 @@ export default function KundliResult() {
                         longitude={lon}
                     />
                 )}
-                {selectedTab === "transit" && (
-                    <KundliTransitPanel data={kundliData} />
+                {selectedTab === "transit" && transit && transitAt && (
+                    <KundliTransitPanel
+                        data={kundliData}
+                        input={transit}
+                        datetime={transitAt}
+                        onChange={setTransit}
+                    />
                 )}
                 {selectedTab === "strength" && (
-                    <KundliStrengthPanel data={kundliData} />
+                    <KundliStrengthPanel
+                        data={kundliData}
+                        extended={extendedBhava}
+                        setExtended={setExtendedBhava}
+                    />
                 )}
                 {selectedTab === "advanced" && (
-                    <KundliAdvancedPanel data={kundliData} />
+                    <KundliAdvancedPanel
+                        data={kundliData}
+                        mode={karakaMode}
+                        setMode={setKarakaMode}
+                    />
                 )}
 
                 {selectedTab === "yoga" && (

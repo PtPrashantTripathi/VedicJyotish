@@ -23,6 +23,8 @@ const loadService = name =>
 const { getKarana } = await loadService("constants/Karana");
 const { getTithi } = await loadService("constants/Tithi");
 const details = await loadService("KundliDetails");
+const { buildKundliExport, kundliFilename } = await loadService("KundliExport");
+const { loadPhalDb } = await loadService("phalLoader");
 const { vargaChart } = await loadService("KundliPlacements");
 const { getKundliVarga, kundliVargas } = await loadService("KundliVargas");
 const { amshaDeity } = await loadService("KundliAmsha");
@@ -385,5 +387,163 @@ test("full and new Moon phases and all four fixed karanas have the correct bound
     assert.deepEqual(
         [336, 342, 348, 354, 0, 6].map(x => getKarana(0, x).name.english),
         ["Vishti", "Sakuni", "Catuspada", "Naga", "Kimstughna", "Bava"]
+    );
+});
+
+test("Kundli JSON exports the seven report sections with all charts and active periods", () => {
+    const birth = DateTime.utc(2000, 1, 1, 12).setZone("Asia/Kathmandu");
+    const data = Kundli(birth, 0, 0, 0, "mean", "civil");
+    const generatedAt = DateTime.utc(2020, 1, 1);
+    const result = JSON.parse(
+        JSON.stringify(
+            buildKundliExport(data, {
+                name: "  Demo  ",
+                generatedAt,
+            })
+        )
+    );
+    assert.deepEqual(Object.keys(result), [
+        "birth_details",
+        "settings",
+        "birth_chart",
+        "shadbala",
+        "bhava_bala",
+        "vimshopaka",
+        "current_transits",
+    ]);
+    assert.deepEqual(result.birth_details, {
+        name: "Demo",
+        date: "2000-01-01",
+        time: "17:45:00",
+        latitude: 0,
+        longitude: 0,
+        timezone: "Asia/Kathmandu",
+    });
+    assert.equal(result.settings.lunar_node, "Mean node");
+    assert.equal(result.settings.generated_at, generatedAt.toISO());
+    assert.equal(
+        result.current_transits.computed_at_utc,
+        "2020-01-01T00:00:00+00:00"
+    );
+    assert.equal(
+        result.current_transits.planets.filter(row => row.mrityu_bhaga).length,
+        9
+    );
+    const natal = result.birth_chart;
+    assert.equal(natal.planets.length, 10);
+    assert.equal(natal.outer_planets.length, 3);
+    assert.equal(natal.special_lagnas.length, 10);
+    assert.equal(natal.houses.length, 12);
+    assert.equal(natal.upagrahas.length, 12);
+    assert.equal(
+        natal.upagrahas.filter(p => /^\d\d:\d\d-\d\d:\d\d$/.test(p.span))
+            .length,
+        7
+    );
+    assert.equal(Object.keys(natal.karakas).length, 3);
+    assert.equal(Object.keys(natal.vargas).length, 23);
+    for (const [division] of kundliVargas) {
+        if (division === 1) continue;
+        const v = natal.vargas["D" + division];
+        assert.equal(v.planets.length, 10);
+        assert.equal(v.houses.length, 12);
+        assert.equal(
+            v.lagna.sign,
+            getKundliVarga(data.planets.Ascendant.degree, division).name.english
+        );
+        assert.match(v.lagna.degree, /^\d+° \d+′ \d+″$/);
+    }
+    for (const system of ["sripati", "equal", "placidus"]) {
+        assert.equal(natal.bhava_chalit[system].houses.length, 12);
+    }
+    assert.equal(
+        natal.ashtakavarga.sarvashtakavarga.reduce((a, b) => a + b),
+        337
+    );
+    assert.equal(natal.ashtakavarga.prastarakavarga.Sun.Lagna.length, 12);
+    assert.equal(natal.mahadashas.length, 9);
+    assert.equal(natal.antardashas.periods.length, 9);
+    assert.equal(natal.pratyantardashas.periods.length, 9);
+    assert.equal(natal.vimshottari.mahadasha.lord, natal.antardashas.mahadasha);
+    assert.equal(
+        natal.vimshottari.antardasha.lord,
+        natal.pratyantardashas.antardasha
+    );
+    assert.equal(Object.keys(natal.dasha_tara).length, 9);
+    assert.equal(result.shadbala.length, 7);
+    assert.equal(result.shadbala[0].rank, 1);
+    assert.equal(Object.keys(result.shadbala[0].balas).length, 6);
+    assert.equal(result.bhava_bala.length, 12);
+    assert.equal(result.vimshopaka.planets.length, 7);
+});
+
+test("download honors the selected calculation methods, transit instant and optional full results", async () => {
+    const files = mock.method(globalThis, "fetch", async (url, options) => {
+        assert.equal(options.referrerPolicy, "no-referrer");
+        assert.match(url, /^\.\/assets\/database\/phal\/\w+\.json$/);
+        return new Response(await readFile(resolve("public", url)));
+    });
+    try {
+        await loadPhalDb();
+    } finally {
+        files.mock.restore();
+    }
+    const data = chart();
+    const transitAt = DateTime.fromISO("2024-06-01T00:30:00+03:00");
+    const report = buildKundliExport(data, {
+        name: "",
+        generatedAt: DateTime.utc(2020),
+        transitAt,
+        includeExtras: true,
+        dagdhaMethod: "shoonya",
+        karakaMode: "eight",
+        extendedBhava: false,
+    });
+    assert.equal(report.birth_details.name, "Guest");
+    assert.equal(report.settings.lunar_node, "True node");
+    assert.equal(
+        report.current_transits.computed_at_utc,
+        "2024-05-31T21:30:00+00:00"
+    );
+    assert.equal(report.current_transits.panchanga.Vara, "Friday");
+    const expected = details
+        .getLagnaRoles(data, "shoonya")
+        .dagdha.map(s => s.name.english);
+    assert.deepEqual(
+        report.birth_chart.dagdha_rashi.split(", ").map(s => s.split(" ")[0]),
+        expected
+    );
+    const more = report.additional_results;
+    assert.equal(more.calculation_options.karaka_mode, "eight");
+    assert.equal(more.calculation_options.time_basis, "ut1");
+    assert.deepEqual(
+        report.bhava_bala.map(h => h.total),
+        getKundliStrength(data).classicalHouses.map(h =>
+            Number(h.total.toFixed(2))
+        )
+    );
+    assert.equal(Object.keys(more.arudha_padas).length, 12);
+    assert.ok(Object.values(more.yoga_phala).some(group => group.length));
+    assert.equal(more.vimshottari_timeline.length, 9);
+    assert.ok(more.vimshottari_timeline[0].periods[0].phala);
+    assert.equal(more.vimshottari_timeline[0].periods[0].periods.length, 9);
+    assert.doesNotThrow(() => JSON.stringify(report));
+});
+
+test("export handles missing active periods and sanitizes Unicode filenames", () => {
+    const report = buildKundliExport(chart(), {
+        name: "Demo",
+        generatedAt: DateTime.utc(2130),
+    });
+    assert.equal(report.birth_chart.vimshottari.mahadasha, null);
+    assert.deepEqual(report.birth_chart.antardashas.periods, []);
+    assert.equal(report.birth_chart.mahadashas.length, 9);
+    assert.equal(
+        kundliFilename("../ Demo / कुंडली", "2000-01-01"),
+        "kundli-Demo-कुंडली-2000-01-01.json"
+    );
+    assert.equal(
+        kundliFilename("...", "2000-01-01"),
+        "kundli-Guest-2000-01-01.json"
     );
 });

@@ -1,5 +1,4 @@
-import { DateTime } from "luxon";
-import { useState } from "react";
+import type { DateTime } from "luxon";
 import type { KundliData } from "src/backend/services/Kundli";
 import {
     getKundliTransits,
@@ -9,13 +8,22 @@ import {
 import { DMS } from "src/backend/services/utils";
 import ReportTable from "src/frontend/components/kundli/ReportTable";
 
-export default function KundliTransitPanel({ data }: { data: KundliData }) {
-    const now = DateTime.now().setZone(data.datetime.zone);
-    const [date, setDate] = useState(now.toFormat("yyyy-MM-dd"));
-    const [time, setTime] = useState(now.toFormat("HH:mm:ss"));
-    const datetime = DateTime.fromISO(`${date}T${time}`, {
-        zone: data.datetime.zone,
-    });
+export interface TransitInput {
+    date: string;
+    time: string;
+}
+
+export default function KundliTransitPanel({
+    data,
+    input,
+    datetime,
+    onChange,
+}: {
+    data: KundliData;
+    input: TransitInput;
+    datetime: DateTime;
+    onChange: (input: TransitInput) => void;
+}) {
     let transits;
     try {
         if (datetime.isValid) transits = getKundliTransits(datetime, data);
@@ -41,8 +49,10 @@ export default function KundliTransitPanel({ data }: { data: KundliData }) {
                     Transit date
                     <input
                         type="date"
-                        value={date}
-                        onChange={event => setDate(event.target.value)}
+                        value={input.date}
+                        onChange={event =>
+                            onChange({ ...input, date: event.target.value })
+                        }
                     />
                 </label>
                 <label className="kundli-report-control">
@@ -50,8 +60,10 @@ export default function KundliTransitPanel({ data }: { data: KundliData }) {
                     <input
                         type="time"
                         step={1}
-                        value={time}
-                        onChange={event => setTime(event.target.value)}
+                        value={input.time}
+                        onChange={event =>
+                            onChange({ ...input, time: event.target.value })
+                        }
                     />
                 </label>
             </div>

@@ -30,7 +30,9 @@ export async function loadPhalDb(): Promise<PhalDatabase> {
         const base = "./assets/database/phal/";
         const results = await Promise.all(
             FILES.map(name =>
-                fetch(`${base}${name}.json`).then(r => {
+                fetch(`${base}${name}.json`, {
+                    referrerPolicy: "no-referrer",
+                }).then(r => {
                     if (!r.ok)
                         throw new Error(
                             `Failed to load ${name}.json: ${r.status}`
@@ -45,7 +47,10 @@ export async function loadPhalDb(): Promise<PhalDatabase> {
         });
         _db = db;
         return db;
-    })();
+    })().finally(() => {
+        // Leave a failed request retryable. Successful loads are cached in _db.
+        _promise = null;
+    });
 
     return _promise;
 }

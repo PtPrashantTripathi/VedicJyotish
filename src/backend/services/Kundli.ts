@@ -204,7 +204,7 @@ export function Kundli(
             );
         const begin = at(start);
         planets[name] = begin;
-        return { name, begin, end: at(end) };
+        return { name, begin, end: at(end), startJD: start, endJD: end };
     });
 
     return {

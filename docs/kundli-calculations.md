@@ -20,6 +20,27 @@ transits. A fraction of a second can affect the ascendant in higher divisions.
 | Strength             | Shadbala includes six strengths and their components. The report also shows Shadvarga and Shodashavarga Vimshopaka, Ishta and Kashta, and Bhava Bala with two occupancy options.                                                                                                                                                                                                            |
 | Advanced             | Ten special lagnas, twelve Arudha Padas, three Chara Karaka schemes, Dasha Tara and twelve subsidiary points.                                                                                                                                                                                                                                                                               |
 
+## Downloading a Kundli
+
+Select **Download Kundli JSON** in the report header. The browser creates the
+file on your device. It includes the name, birth date, time, coordinates and
+time zone, so review it before sharing.
+
+The standard file has seven sections. `birth_details` and `settings` describe
+the inputs. `birth_chart` contains D1, all 23 additional divisions, all three
+Chalit systems, Ashtakavarga, karakas, dashas and related results. `shadbala`,
+`bhava_bala` and `vimshopaka` contain strengths. `current_transits` uses the
+date and time shown in **Transits**, or the download instant if that tab has not
+been opened. Active Vimshottari periods use the download instant. Outside the
+calculated cycle the active periods are null and their subperiod lists are
+empty.
+
+Select **Add Yoga, full Dashas and Bala details** to append
+`additional_results`. It includes the full three-level timeline, Yoga and Dasha
+interpretations, Arudha Padas, detailed positions, transit houses from the Moon,
+calculation options and strength components. This option loads static
+interpretation files from the site without sending chart inputs.
+
 ## Calculation choices
 
 - **Dagdha Rashi** defaults to the sign order observed in public

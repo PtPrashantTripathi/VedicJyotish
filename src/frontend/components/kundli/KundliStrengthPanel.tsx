@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { getRasi } from "src/backend/services/constants/Rasi";
-import type { KundliData } from "src/backend/services/Kundli";
 import { getKundliAshtakavarga } from "src/backend/services/KundliAshtakavarga";
-import KundliBalaReport from "src/frontend/components/kundli/KundliBalaReport";
+import KundliBalaReport, {
+    type BalaReportProps,
+} from "src/frontend/components/kundli/KundliBalaReport";
 import ReportTable from "src/frontend/components/kundli/ReportTable";
 
 const signs = Array.from(
@@ -12,7 +13,8 @@ const signs = Array.from(
 const total = (points: number[]) =>
     points.reduce((sum, point) => sum + point, 0);
 
-export default function KundliStrengthPanel({ data }: { data: KundliData }) {
+export default function KundliStrengthPanel(props: BalaReportProps) {
+    const { data } = props;
     const { sarva, rows } = useMemo(
         () => getKundliAshtakavarga(data.planets),
         [data.planets]
@@ -22,7 +24,7 @@ export default function KundliStrengthPanel({ data }: { data: KundliData }) {
 
     return (
         <div className="space-y-4">
-            <KundliBalaReport data={data} />
+            <KundliBalaReport {...props} />
             <section className="kundli-report-panel">
                 <h2>अष्टकवर्ग · Ashtakavarga</h2>
                 <p className="mt-1 mb-3 text-sm text-[var(--c-text-m)]">
