@@ -12,6 +12,10 @@ import {
     FaTh,
 } from "react-icons/fa";
 import { Kundli, type LunarNode } from "src/backend/services/Kundli";
+import {
+    type DagdhaMethod,
+    defaultDagdhaMethod,
+} from "src/backend/services/KundliDetails";
 import { DMS } from "src/backend/services/utils";
 import ChartInfoTable from "src/frontend/components/ChartInfoTable";
 import KundliAdvancedPanel from "src/frontend/components/kundli/KundliAdvancedPanel";
@@ -32,6 +36,8 @@ export default function KundliResult() {
 
     const [node, setNode] = useState<LunarNode>("mean");
     const [timeBasis, setTimeBasis] = useState<"civil" | "ut1">("civil");
+    const [dagdhaMethod, setDagdhaMethod] =
+        useState<DagdhaMethod>(defaultDagdhaMethod);
     const { date, time, tznm, lon, lat } = session.searchParams;
     const kundliData = useMemo(
         () =>
@@ -246,6 +252,7 @@ export default function KundliResult() {
                     <div className="space-y-4">
                         <KundliBirthSummary
                             data={kundliData}
+                            dagdhaMethod={dagdhaMethod}
                             openDasha={() => setSelectedTab("dasa")}
                         />
                         <details className="kundli-report-panel">
@@ -282,6 +289,23 @@ export default function KundliResult() {
                                     </option>
                                     <option value="ut1">
                                         UT1 · Swiss Ephemeris correction
+                                    </option>
+                                </select>
+                            </label>
+                            <label className="kundli-report-control">
+                                Dagdha Rashi method
+                                <select
+                                    value={dagdhaMethod}
+                                    onChange={event =>
+                                        setDagdhaMethod(
+                                            event.target.value as DagdhaMethod
+                                        )
+                                    }>
+                                    <option value="kundli">
+                                        ParasharaGyanJyoti JSON
+                                    </option>
+                                    <option value="shoonya">
+                                        Tithi Shoonya
                                     </option>
                                 </select>
                             </label>

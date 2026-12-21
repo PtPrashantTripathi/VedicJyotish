@@ -5,8 +5,8 @@ import {
     getNakshatra,
     type Nakshatra,
 } from "src/backend/services/constants/Nakshatra";
-import { getRasi } from "src/backend/services/constants/Rasi";
-import { getTithi } from "src/backend/services/constants/Tithi";
+import { getRasi, type RasiNumber } from "src/backend/services/constants/Rasi";
+import { getTithi, type TithiEn } from "src/backend/services/constants/Tithi";
 import { getYoga } from "src/backend/services/constants/Yoga";
 import { Kundli, type KundliData } from "src/backend/services/Kundli";
 import {
@@ -194,37 +194,49 @@ export function getCharaKarakas(
         .map((row, index) => ({ ...row, role: roles[index] }));
 }
 
-// Tithi Shoonya signs, indexed by the day within each paksha.
-const dagdhaByTithi = [
-    [7, 10],
-    [9, 12],
-    [5, 10],
-    [2, 11],
-    [3, 6],
-    [1, 5],
-    [4, 9],
-    [3, 6],
-    [5, 8],
-    [5, 8],
-    [9, 12],
-    [7, 10],
-    [2, 5],
-    [3, 6, 9, 12],
-    [],
-];
-export function getLagnaRoles(data: KundliData) {
+export type DagdhaMethod = "kundli" | "shoonya";
+export const defaultDagdhaMethod: DagdhaMethod = "kundli";
+
+// Both pakshas share the same signs. Preserve the order observed in
+// ParasharaGyanJyoti exports (kundli). See docs/kundli-calculations.md.
+const dagdhaByTithi: Record<
+    TithiEn,
+    Record<DagdhaMethod, readonly RasiNumber[]>
+> = {
+    Pratipada: { kundli: [7, 2], shoonya: [7, 10] },
+    Dvitiya: { kundli: [9, 3], shoonya: [9, 12] },
+    Tritiya: { kundli: [10, 4], shoonya: [5, 10] },
+    Chaturthi: { kundli: [11, 5], shoonya: [2, 11] },
+    Panchami: { kundli: [12, 6], shoonya: [3, 6] },
+    Shashthi: { kundli: [1, 7], shoonya: [1, 5] },
+    Saptami: { kundli: [2, 8], shoonya: [4, 9] },
+    Ashtami: { kundli: [3, 9], shoonya: [3, 6] },
+    Navami: { kundli: [4, 10], shoonya: [5, 8] },
+    Dasami: { kundli: [5, 11], shoonya: [5, 8] },
+    Ekadasi: { kundli: [6, 12], shoonya: [9, 12] },
+    Dwadasi: { kundli: [7, 1], shoonya: [7, 10] },
+    Trayodasi: { kundli: [8, 2, 5], shoonya: [2, 5] },
+    Chaturdasi: { kundli: [9, 3], shoonya: [3, 6, 9, 12] },
+    Purnima: { kundli: [], shoonya: [] },
+    Amavasya: { kundli: [], shoonya: [] },
+};
+
+export function getLagnaRoles(
+    data: KundliData,
+    method: DagdhaMethod = defaultDagdhaMethod
+) {
     const sign = data.planets.Ascendant.rasi.rasi_num;
     const lords = (...houses: number[]) => [
         ...new Set(houses.map(h => getRasi((sign + h - 2) * 30).lord)),
     ];
-    const tithi = getNatalPanchang(data).tithi.num;
+    const tithi = getNatalPanchang(data).tithi.name.english;
     const badhakaHouse = [11, 9, 7][(sign - 1) % 3];
     return {
         karak: lords(5, 9, 1),
         marak: lords(7, 2),
         badhak: lords(badhakaHouse),
         badhakaHouse,
-        dagdha: (dagdhaByTithi[(tithi - 1) % 15] ?? []).map(num =>
+        dagdha: dagdhaByTithi[tithi][method].map(num =>
             getRasi((num - 1) * 30)
         ),
     };

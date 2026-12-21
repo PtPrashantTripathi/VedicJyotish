@@ -4,13 +4,13 @@ The result is calculated from the selected birth instant and location. The
 report uses Swiss Ephemeris, Lahiri sidereal positions, and whole-sign natal
 houses. The Kundli results page defaults to Mean Node and the calendar Julian
 day of the UTC instant. True Node and the Swiss Ephemeris UT1 correction are
-available in Calculation settings. The selected settings apply to transits too.
-A fraction of a second can affect the ascendant in higher divisions.
+available in Calculation settings. Node and time settings also apply to
+transits. A fraction of a second can affect the ascendant in higher divisions.
 
 | Report               | Method                                                                                                                                                                                                                                                                                                                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Birth summary        | The birth instant determines the lunar phase, nakshatra, pada, karana and yoga. The civil weekday changes at midnight and the Vedic weekday changes at sunrise.                                                                                                                                                                                                                             |
-| Lagna roles          | Karak lists distinct lords of houses 5, 9 and 1. Marak uses 7 and 2. Badhak uses the lord of house 11 for movable, 9 for fixed and 7 for dual ascendants. Dagdha uses the Tithi Shoonya table within each fortnight.                                                                                                                                                                        |
+| Lagna roles          | Karak lists distinct lords of houses 5, 9 and 1. Marak uses 7 and 2. Badhak uses the lord of house 11 for movable, 9 for fixed and 7 for dual ascendants. Dagdha uses the birth tithi and the selected sign table.                                                                                                                                                                          |
 | Grahas and houses    | Dignity prioritizes the natal Moolatrikona arc, exaltation, debilitation and ownership, then fivefold friendship. Temporary friendships come from D1 even when grading another division. The lunar nodes use a neutral natural relationship, the Taurus and Scorpio exaltation axis and aspects to houses 5, 7 and 9. Combustion is independent of dignity and uses a 15° limit for Saturn. |
 | Varga charts         | The 16 Shodashavargas and eight additional divisions show the ascendant, nine grahas, Gulika, aspects, sign lords, dignity and 12 houses. D2 uses the solar and lunar Horas. Unequal D30 spans choose the sign and the degree is projected cyclically. D60 starts from the natal sign.                                                                                                      |
 | Bhava Chalit         | Equal and Sripati use the ascendant as the first center. Sripati centers trisect the four quadrants using Swiss Ephemeris Porphyry cusps. Adjacent centers determine boundaries. Placidus uses the cusp as the start and assigns the sign of that cusp.                                                                                                                                     |
@@ -22,13 +22,23 @@ A fraction of a second can affect the ascendant in higher divisions.
 
 ## Calculation choices
 
-- The
-  [Tithi Shoonya table](https://www.astroved.com/us/specials/tithi-shoonya-dosha)
-  and
-  [Dagdha signs by tithi](https://jyotishkalpadrum.blogspot.com/2020/06/Dagdha-Sign-in-tithi.html)
-  use the same pair for Saptami. These are tithi-based rules. The app leaves
-  full and new Moon days unassigned.
-  [Tithi boundaries](https://sites.iitgn.ac.in/homi/assets/files/Sriram-%20HoMI%20Teachers%27%20Workshop%20-Feb%2024.pdf#page=35)
+- **Dagdha Rashi** defaults to the sign order observed in public
+  [ParasharaGyanJyoti Kundli exports](https://parasharagyanjyoti.com/kundli-ai).
+  To reproduce it, select **Open full chart** and **Download Kundli** on the
+  [Shukla Saptami](https://parasharagyanjyoti.com/person/2838) and
+  [Krishna Saptami](https://parasharagyanjyoti.com/person/3390) examples.
+  Compare `birth_chart.panchanga.Tithi` with `birth_chart.dagdha_rashi`. Both
+  list Taurus then Scorpio.
+  [Trayodashi](https://parasharagyanjyoti.com/person/3406) lists Scorpio, Taurus
+  and Leo. The report shows a dash when the export has no assigned signs, as on
+  [Purnima](https://parasharagyanjyoti.com/person/353) and
+  [Amavasya](https://parasharagyanjyoti.com/person/919).
+- **Overview → Calculation settings → Dagdha Rashi method** also offers
+  [Tithi Shoonya](https://www.astroved.com/us/specials/tithi-shoonya-dosha).
+  This
+  [table](https://jyotishkalpadrum.blogspot.com/2020/06/Dagdha-Sign-in-tithi.html)
+  gives Cancer and Sagittarius on Saptami. The choice affects only Dagdha Rashi.
+- [Tithi boundaries](https://sites.iitgn.ac.in/homi/assets/files/Sriram-%20HoMI%20Teachers%27%20Workshop%20-Feb%2024.pdf#page=35)
   follow lunar elongation. The
   [four fixed karanas](https://namami.gov.in/sites/default/files/Prakshika/Prakashika59%20Siddhanta%20Sundara.pdf#page=120)
   occupy the first and last three half-tithis.

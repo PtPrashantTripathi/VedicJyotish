@@ -321,6 +321,61 @@ test("Prastara reconstructs every bindu and both Vimshopaka scores stay on the 2
     }
 });
 
+test("Dagdha Rashi matches Kundli export order across all 30 tithis", () => {
+    const expected = [
+        ["Libra", "Taurus"],
+        ["Sagittarius", "Gemini"],
+        ["Capricorn", "Cancer"],
+        ["Aquarius", "Leo"],
+        ["Pisces", "Virgo"],
+        ["Aries", "Libra"],
+        ["Taurus", "Scorpio"],
+        ["Gemini", "Sagittarius"],
+        ["Cancer", "Capricorn"],
+        ["Leo", "Aquarius"],
+        ["Virgo", "Pisces"],
+        ["Libra", "Aries"],
+        ["Scorpio", "Taurus", "Leo"],
+        ["Sagittarius", "Gemini"],
+        [],
+    ];
+    const data = chart();
+    data.planets.Sun.degree = 300;
+    for (let day = 0; day < 30; day++) {
+        for (const offset of [0, 11.999]) {
+            data.planets.Moon.degree = (300 + day * 12 + offset) % 360;
+            const { dagdha } = details.getLagnaRoles(data);
+            assert.deepEqual(
+                dagdha.map(sign => sign.name.english),
+                expected[day % 15],
+                `Tithi ${day + 1} at ${offset}°`
+            );
+        }
+    }
+});
+
+test("switching to Tithi Shoonya changes only Dagdha Rashi", () => {
+    const data = chart();
+    data.planets.Sun.degree = 0;
+    for (const phase of [78, 258]) {
+        data.planets.Moon.degree = phase;
+        const { dagdha: alternate, ...roles } = details.getLagnaRoles(
+            data,
+            "shoonya"
+        );
+        assert.deepEqual(
+            alternate.map(sign => sign.name.english),
+            ["Cancer", "Sagittarius"]
+        );
+        const { dagdha, ...standardRoles } = details.getLagnaRoles(data);
+        assert.deepEqual(
+            dagdha.map(sign => sign.name.english),
+            ["Taurus", "Scorpio"]
+        );
+        assert.deepEqual(roles, standardRoles);
+    }
+});
+
 test("full and new Moon phases and all four fixed karanas have the correct boundaries", () => {
     for (const mode of [false, true]) {
         assert.equal(getTithi(0, 168, mode).name.english, "Purnima");

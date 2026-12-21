@@ -5,6 +5,7 @@ import {
 } from "src/backend/services/calcVimsottariDasa";
 import type { KundliData } from "src/backend/services/Kundli";
 import {
+    type DagdhaMethod,
     getLagnaRoles,
     getNatalPanchang,
     nakshatraPada,
@@ -13,9 +14,11 @@ import { DMS } from "src/backend/services/utils";
 
 export default function KundliBirthSummary({
     data,
+    dagdhaMethod,
     openDasha,
 }: {
     data: KundliData;
+    dagdhaMethod: DagdhaMethod;
     openDasha: () => void;
 }) {
     const { Ascendant, Moon } = data.planets;
@@ -31,7 +34,7 @@ export default function KundliBirthSummary({
     const antar = maha?.ChildDasha.find(active);
     const pratyantar = antar?.ChildDasha.find(active);
     const next = pratyantar ?? antar ?? maha;
-    const roles = getLagnaRoles(data);
+    const roles = getLagnaRoles(data, dagdhaMethod);
     const facts = [
         [
             "लग्न · Ascendant",
@@ -57,8 +60,12 @@ export default function KundliBirthSummary({
             roles.badhak.join(", "),
         ],
         [
-            "दग्ध राशि · Tithi Shoonya",
-            roles.dagdha.map(x => x.name.hindi).join(", ") || "—",
+            dagdhaMethod === "kundli"
+                ? "दग्ध राशि · Kundli JSON"
+                : "दग्ध राशि · Tithi Shoonya",
+            roles.dagdha
+                .map(({ name }) => `${name.hindi} (${name.english})`)
+                .join(", ") || "—",
         ],
         ["जन्म समय क्षेत्र · Time zone", data.datetime.zoneName],
     ];
