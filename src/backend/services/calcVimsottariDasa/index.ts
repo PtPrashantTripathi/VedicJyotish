@@ -80,10 +80,12 @@ const childDasha: Record<DashaName, DashaName | undefined> = {
 export function calcVimsottariDasa(
     JD: number,
     moon_nakshatra: Nakshatra,
-    DOB: DateTime
+    DOB: DateTime,
+    yearBasis: "julian" | "tropical" = "julian"
 ): Dasha[] {
-    // Determine the length of the tropical year in days for accurate calculations.
-    const solarYear = tropicalYearExtended(JD);
+    // Use elapsed time so daylight-saving transitions cannot move a boundary.
+    const solarYear =
+        yearBasis === "julian" ? 365.25 : tropicalYearExtended(JD);
 
     // Calculate the total degrees of the Moon's nakshatra (360/27).
     const degreesPerNakshatra = 360 / 27;
@@ -103,7 +105,9 @@ export function calcVimsottariDasa(
     // to get the date when the current MahaDasha actually began before birth.
     const elapsedInCurrentDasha =
         DurationOfVimsottariDasa[moon_nakshatra.lord] - dasaBalance;
-    const StartDate = DOB.minus({ days: elapsedInCurrentDasha * solarYear });
+    const StartDate = DOB.minus({
+        milliseconds: elapsedInCurrentDasha * solarYear * 86400000,
+    });
 
     // Compute the full Dasha tree starting from the MahaDasha level.
     return computeDasha(
@@ -149,7 +153,9 @@ function computeDasha(
         const durationYears =
             (DurationOfVimsottariDasa[currentLord] * parentDuration) / 120;
 
-        const endDate = cursor.plus({ days: durationYears * solarYear });
+        const endDate = cursor.plus({
+            milliseconds: durationYears * solarYear * 86400000,
+        });
 
         const childDashaName = childDasha[dashaName];
 

@@ -68,11 +68,20 @@ export type UpagrahaHi = "धूम" | "व्यतीपात" | "परि�
 export type KalavelasEn =
     | "Gulika"
     | "Kaala"
+    | "Paridhi"
+    | "Kodanda"
     | "Mrityu"
     | "Yamaghantaka"
     | "Ardhaprahara";
 // "RahuKaal";
-export type KalavelasHi = "गुलिक" | "काल" | "मृत्यु" | "यमघंटक" | "अर्धप्रहर";
+export type KalavelasHi =
+    | "गुलिक"
+    | "काल"
+    | "परिधि"
+    | "कोदण्ड"
+    | "मृत्यु"
+    | "यमघंटक"
+    | "अर्धप्रहर";
 // "राहुकाल";
 
 /** A union of all possible planet types. */
@@ -428,6 +437,20 @@ const KalavelasDetails: Record<
         symbol: "☉",
         color: "#1e90ff",
         own_sign: ["Aquarius"],
+    },
+    Paridhi: {
+        name: { english: "Paridhi", hindi: "परिधि" },
+        type: "Kalavelas",
+        symbol: "☽",
+        color: "#5dade2",
+        own_sign: [],
+    },
+    Kodanda: {
+        name: { english: "Kodanda", hindi: "कोदण्ड" },
+        type: "Kalavelas",
+        symbol: "♀",
+        color: "#a64c24",
+        own_sign: [],
     },
     Kaala: {
         name: { english: "Kaala", hindi: "काल" },

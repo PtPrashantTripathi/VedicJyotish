@@ -1,7 +1,6 @@
 import { DateTime } from "luxon";
 import { useMemo, useState } from "react";
 import { FaBookOpen } from "react-icons/fa";
-import { usePhalDb } from "src/frontend/hooks/usePhalDb";
 import {
     calcVimsottariDasa,
     type Dasha,
@@ -9,6 +8,7 @@ import {
 } from "src/backend/services/calcVimsottariDasa";
 import type { NavagrahaEn } from "src/backend/services/constants/Planet";
 import type { KundliData } from "src/backend/services/Kundli";
+import { usePhalDb } from "src/frontend/hooks/usePhalDb";
 import {
     fmtDate,
     fmtDateRange,
@@ -531,9 +531,12 @@ function CurrentStatusBanner({
                                 <p
                                     className="text-[10px]"
                                     style={{ color: "var(--c-text-m)" }}>
-                                    {fmtDateRange(
-                                        dasha.StartDate,
-                                        dasha.EndDate
+                                    {dasha.StartDate.toFormat(
+                                        "dd LLL yyyy HH:mm"
+                                    )}{" "}
+                                    →{" "}
+                                    {dasha.EndDate.toFormat(
+                                        "dd LLL yyyy HH:mm ZZZZ"
                                     )}
                                     &ensp;(
                                     {fmtDuration(

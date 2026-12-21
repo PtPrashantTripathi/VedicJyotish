@@ -83,8 +83,8 @@ export default function KundliStrengthPanel({ data }: { data: KundliData }) {
                         Shodhana reductions and Shodhya Pinda
                     </summary>
                     <p className="mb-2 text-sm text-[var(--c-text-m)]">
-                        Reduced bindus for {selected}. Seven classical grahas
-                        determine sign occupancy.
+                        Reduced bindus for {selected}. The seven classical
+                        grahas and Lagna determine sign occupancy.
                     </p>
                     <ReportTable
                         label="Ashtakavarga reductions"

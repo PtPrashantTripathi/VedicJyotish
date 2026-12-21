@@ -127,7 +127,10 @@ function getHouseChart(
             continue;
         }
 
-        if (["Bahyagraha", "Upagraha", "Kalavelas"].includes(planet.type)) {
+        if (
+            planet.type === "Upagraha" ||
+            (planet.type === "Kalavelas" && planet_name !== "Gulika")
+        ) {
             continue;
         }
 
@@ -165,7 +168,7 @@ export default function KundliChartSVG(input: Props) {
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="h-auto min-w-0 max-w-full"
+            className="h-auto max-w-full min-w-0"
             width={settings.width}
             height={settings.height}
             viewBox={`${-val_x} ${-val_y} ${settings.width + val_x * 2} ${settings.height + val_y * 2}`}

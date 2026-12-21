@@ -1,4 +1,3 @@
-import { getHouse } from "src/backend/services/constants/Houses";
 import type { SaptagrahaEn as Graha } from "src/backend/services/constants/Planet";
 import type { Rasi } from "src/backend/services/constants/Rasi";
 import {
@@ -10,6 +9,10 @@ import {
     getKundliHouses,
     separation,
 } from "src/backend/services/KundliDetails";
+import {
+    moolatrikona,
+    relationScore,
+} from "src/backend/services/KundliPlacements";
 import {
     getKundliVarga,
     type KundliVarga,
@@ -53,17 +56,24 @@ const required: Record<Graha, number> = {
     Saturn: 300,
 };
 
-// D1 intervals are half-open and measured from 0° Aries.
-const moolatrikona: Record<Graha, [number, number]> = {
-    Sun: [120, 140],
-    Moon: [33, 60],
-    Mars: [0, 12],
-    Mercury: [165, 170],
-    Jupiter: [240, 250],
-    Venus: [180, 195],
-    Saturn: [300, 320],
-};
-
+const shodashaWeights = [
+    [1, 3.5],
+    [2, 1],
+    [3, 1],
+    [4, 0.5],
+    [7, 0.5],
+    [9, 3],
+    [10, 0.5],
+    [12, 0.5],
+    [16, 2],
+    [20, 0.5],
+    [24, 0.5],
+    [27, 0.5],
+    [30, 1],
+    [40, 0.5],
+    [45, 0.5],
+    [60, 4],
+] as const;
 function position(data: KundliData, name: Graha) {
     const { planets } = data;
     const planet = planets[name];
@@ -71,26 +81,25 @@ function position(data: KundliData, name: Graha) {
     const female = name === "Venus" || name === "Moon";
     const neutral = name === "Mercury" || name === "Saturn";
     // The temporary relationship is always taken from D1.
-    function relation(division: KundliVarga) {
-        const { lord } = getKundliVarga(planet.degree, division);
-        if (lord === name) return 5;
-        const natural = planet.friend?.includes(lord)
-            ? 1
-            : planet.enemy?.includes(lord)
-              ? -1
-              : 0;
-        const relative = getHouse(
-            planets[lord].rasi.rasi_num,
-            planet.rasi.rasi_num
-        ).num;
-        const temporary = [2, 3, 4, 10, 11, 12].includes(relative) ? 1 : -1;
-        return natural + temporary + 2;
-    }
-    const vimshopaka = shadvargaWeights.reduce(
-        (sum, [division, weight]) =>
-            sum + (weight * [5, 7, 10, 15, 18, 20][relation(division)]) / 20,
-        0
-    );
+    const relation = (division: KundliVarga) =>
+        relationScore(planet, getKundliVarga(planet.degree, division), planets);
+    const score = (weights: readonly (readonly [KundliVarga, number])[]) =>
+        weights.reduce(
+            (sum, [division, weight]) =>
+                sum +
+                (weight * [5, 7, 10, 15, 18, 20][relation(division)]) / 20,
+            0
+        );
+    const vimshopaka = score(shadvargaWeights);
+    const shodasha = score(shodashaWeights);
+    const grade =
+        shodasha >= 15
+            ? "Full"
+            : shodasha >= 10
+              ? "Medium"
+              : shodasha >= 5
+                ? "Low"
+                : "Very low";
     const saptavargaja = ([1, 2, 3, 7, 9, 12, 30] as const).reduce(
         (sum, division) => {
             if (division === 1 && planet.degree >= start && planet.degree < end)
@@ -113,7 +122,13 @@ function position(data: KundliData, name: Graha) {
                 ? 15
                 : 0,
     };
-    return { vimshopaka, position: parts, sthana: sumParts(parts) };
+    return {
+        shodasha,
+        grade,
+        vimshopaka,
+        position: parts,
+        sthana: sumParts(parts),
+    };
 }
 
 const sumParts = (parts: Record<string, number>) =>

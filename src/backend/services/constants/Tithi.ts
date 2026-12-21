@@ -1,4 +1,7 @@
-import { PakshaDetails, type PakshaName } from "src/backend/services/constants/Paksha";
+import {
+    PakshaDetails,
+    type PakshaName,
+} from "src/backend/services/constants/Paksha";
 import type { CalculatedDetail, Translation } from "src/backend/services/types";
 import { MOD360 } from "src/backend/services/utils";
 
@@ -160,21 +163,11 @@ export function getTithi(
     const tithiIndex = (tithiNum - 1) % 15;
     let details = TithiDetailsByIndex[tithiIndex];
 
-    // 5. Handle the special cases for Purnima (Full Moon) and Amavasya (New Moon)
-    // based on the calendar system (Purnimanta vs. Amanta).
-    if (purnimanta) {
-        // In Purnimanta, the month ends on Purnima (Tithi #30).
-        if (tithiNum === 30) {
-            details = TithiDetails.Purnima;
-        }
-    } else {
-        // In Amanta, the month ends on Amavasya (Tithi #30).
-        // Tithi #15 is considered Purnima.
-        if (tithiNum === 15) {
-            details = { ...TithiDetails.Purnima, num: 15 };
-        } else if (tithiNum === 30) {
-            details = { ...TithiDetails.Amavasya, num: 30 };
-        }
+    // The calendar changes the month numbering, never the Moon's phase.
+    if (tithiNum === 15) {
+        details = { ...TithiDetails.Purnima, num: purnimanta ? 30 : 15 };
+    } else if (tithiNum === 30) {
+        details = { ...TithiDetails.Amavasya, num: purnimanta ? 15 : 30 };
     }
 
     if (!details) {

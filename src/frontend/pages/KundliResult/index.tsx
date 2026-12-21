@@ -1,36 +1,37 @@
-import KundliVargaPanel from "src/frontend/components/kundli/KundliVargaPanel";
-import KundliTransitPanel from "src/frontend/components/kundli/KundliTransitPanel";
-import KundliStrengthPanel from "src/frontend/components/kundli/KundliStrengthPanel";
-import KundliHousesPanel from "src/frontend/components/kundli/KundliHousesPanel";
-import KundliBirthSummary from "src/frontend/components/kundli/KundliBirthSummary";
-import KundliAdvancedPanel from "src/frontend/components/kundli/KundliAdvancedPanel";
 import { DateTime } from "luxon";
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import {
     FaChartBar,
+    FaCompass,
+    FaGlobeAsia,
     FaHourglassHalf,
+    FaLayerGroup,
     FaStar,
     FaTable,
-    FaGlobeAsia,
     FaTh,
-    FaCompass,
-    FaLayerGroup,
 } from "react-icons/fa";
+import { Kundli, type LunarNode } from "src/backend/services/Kundli";
+import { DMS } from "src/backend/services/utils";
 import ChartInfoTable from "src/frontend/components/ChartInfoTable";
+import KundliAdvancedPanel from "src/frontend/components/kundli/KundliAdvancedPanel";
+import KundliBirthSummary from "src/frontend/components/kundli/KundliBirthSummary";
+import KundliHousesPanel from "src/frontend/components/kundli/KundliHousesPanel";
+import KundliStrengthPanel from "src/frontend/components/kundli/KundliStrengthPanel";
+import KundliTransitPanel from "src/frontend/components/kundli/KundliTransitPanel";
+import KundliVargaPanel from "src/frontend/components/kundli/KundliVargaPanel";
 import KundliChartSVG from "src/frontend/components/KundliChartSVG";
 import KundliYogPhala from "src/frontend/components/KundliYogPhala";
 import ToolLink from "src/frontend/components/ToolLink";
 import VimsottariDasa from "src/frontend/components/VimsottariDasa";
 import { useSessionContext } from "src/frontend/contexts/SessionContext";
-import { Kundli, type LunarNode } from "src/backend/services/Kundli";
-import { DMS } from "src/backend/services/utils";
 import { fmtDate, fmtTime } from "src/frontend/utils/formatDate";
 
 export default function KundliResult() {
     const session = useSessionContext();
 
-    const [node, setNode] = useState<LunarNode>("true");
+    const [node, setNode] = useState<LunarNode>("mean");
+    const [timeBasis, setTimeBasis] = useState<"civil" | "ut1">("civil");
     const { date, time, tznm, lon, lat } = session.searchParams;
     const kundliData = useMemo(
         () =>
@@ -41,9 +42,10 @@ export default function KundliResult() {
                 lon,
                 lat,
                 0,
-                node
+                node,
+                timeBasis
             ),
-        [date, time, tznm, lon, lat, node]
+        [date, time, tznm, lon, lat, node, timeBasis]
     );
 
     const primaryFacts = [
@@ -263,6 +265,24 @@ export default function KundliResult() {
                                     }>
                                     <option value="true">True Node</option>
                                     <option value="mean">Mean Node</option>
+                                </select>
+                            </label>
+                            <label className="kundli-report-control">
+                                Ephemeris time input
+                                <select
+                                    value={timeBasis}
+                                    onChange={event =>
+                                        setTimeBasis(
+                                            event.target
+                                                .value as typeof timeBasis
+                                        )
+                                    }>
+                                    <option value="civil">
+                                        Civil UTC · calendar Julian day
+                                    </option>
+                                    <option value="ut1">
+                                        UT1 · Swiss Ephemeris correction
+                                    </option>
                                 </select>
                             </label>
                         </details>

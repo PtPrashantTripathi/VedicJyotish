@@ -1,13 +1,14 @@
 import { DateTime } from "luxon";
-import type { KundliData } from "src/backend/services/Kundli";
-import {
-    getNatalPanchang,
-    nakshatraPada,
-} from "src/backend/services/KundliDetails";
 import {
     calcVimsottariDasa,
     type Dasha,
 } from "src/backend/services/calcVimsottariDasa";
+import type { KundliData } from "src/backend/services/Kundli";
+import {
+    getLagnaRoles,
+    getNatalPanchang,
+    nakshatraPada,
+} from "src/backend/services/KundliDetails";
 import { DMS } from "src/backend/services/utils";
 
 export default function KundliBirthSummary({
@@ -30,6 +31,7 @@ export default function KundliBirthSummary({
     const antar = maha?.ChildDasha.find(active);
     const pratyantar = antar?.ChildDasha.find(active);
     const next = pratyantar ?? antar ?? maha;
+    const roles = getLagnaRoles(data);
     const facts = [
         [
             "लग्न · Ascendant",
@@ -40,10 +42,24 @@ export default function KundliBirthSummary({
             "जन्म नक्षत्र · Birth star",
             `${Moon.nakshatra.name.hindi} · चरण ${nakshatraPada(Moon.nakshatra)}`,
         ],
-        ["तिथि · Tithi", birth.tithi.name.hindi],
+        [
+            "तिथि · Tithi",
+            birth.tithi.paksha_name.hindi + " " + birth.tithi.name.hindi,
+        ],
         ["योग · Yoga", birth.yoga.name.hindi],
-        ["करण · Karana", birth.karana.name.hindi],
+        ["करण · Karana", birth.karana.name.hindi + " · " + birth.karanaType],
         ["वार · Vedic weekday", data.panchanga.vara.name.hindi],
+        ["दिन · Civil weekday", data.datetime.weekdayLong],
+        ["कारक · Trinal lords", roles.karak.join(", ")],
+        ["मारक · Maraka", roles.marak.join(", ")],
+        [
+            "बाधक · Badhaka (H" + roles.badhakaHouse + ")",
+            roles.badhak.join(", "),
+        ],
+        [
+            "दग्ध राशि · Tithi Shoonya",
+            roles.dagdha.map(x => x.name.hindi).join(", ") || "—",
+        ],
         ["जन्म समय क्षेत्र · Time zone", data.datetime.zoneName],
     ];
 

@@ -26,10 +26,10 @@ const binduHouses = {
     ],
     Moon: [
         [3, 6, 7, 8, 10, 11],
-        [1, 3, 6, 7, 9, 10, 11],
-        [2, 3, 5, 6, 10, 11],
+        [1, 3, 6, 7, 10, 11],
+        [2, 3, 5, 6, 9, 10, 11],
         [1, 3, 4, 5, 7, 8, 10, 11],
-        [1, 2, 4, 7, 8, 10, 11],
+        [1, 4, 7, 8, 10, 11, 12],
         [3, 4, 5, 7, 9, 10, 11],
         [3, 5, 6, 11],
         [3, 6, 10, 11],
@@ -67,7 +67,7 @@ const binduHouses = {
     Venus: [
         [8, 11, 12],
         [1, 2, 3, 4, 5, 8, 9, 11, 12],
-        [3, 4, 6, 9, 11, 12],
+        [3, 5, 6, 9, 11, 12],
         [3, 5, 6, 9, 11],
         [5, 8, 9, 10, 11],
         [1, 2, 3, 4, 5, 8, 9, 10, 11],
@@ -136,8 +136,7 @@ function reduceSharedRulers(points: number[], occupied: Set<number>) {
             const [filled, empty] = occupied.has(left)
                 ? [left, right]
                 : [right, left];
-            reduced[empty] =
-                points[empty] > points[filled] ? points[filled] : 0;
+            reduced[empty] = Math.max(0, points[empty] - points[filled]);
         }
     }
     return reduced;
@@ -147,7 +146,10 @@ export function getKundliAshtakavarga(planets: KundliData["planets"]) {
     const grahaSigns = contributors
         .slice(0, 7)
         .map(planet => planets[planet].rasi.rasi_num - 1);
-    const occupied = new Set(grahaSigns);
+    const occupied = new Set([
+        ...grahaSigns,
+        planets.Ascendant.rasi.rasi_num - 1,
+    ]);
     const sarva = Array<number>(12).fill(0);
     const rows = contributors.map(planet => {
         const points = Array<number>(12).fill(0);

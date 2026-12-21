@@ -825,22 +825,34 @@
 }
 
 /* Keep the graha or house visible when a score table scrolls sideways. */
-#phaladesh-page .kundli-bala table {
+#phaladesh-page .kundli-table table {
     overflow: visible;
-    white-space: nowrap;
 }
 
-.kundli-bala th:first-child {
+.kundli-table table :is(th, td) {
+    white-space: nowrap;
+}
+.kundli-table td:last-child {
+    white-space: normal;
+    min-width: 6rem;
+}
+.kundli-table th[scope="row"] {
+    max-width: 10rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.kundli-table th:first-child {
     position: sticky;
     left: 0;
     box-shadow: 1px 0 var(--c-border);
 }
 
-.kundli-bala tbody th {
+.kundli-table tbody th {
     background: var(--c-surface);
 }
 
-.kundli-bala tbody tr:nth-child(even) th {
+.kundli-table tbody tr:nth-child(even) th {
     background: var(--c-warm);
 }
 

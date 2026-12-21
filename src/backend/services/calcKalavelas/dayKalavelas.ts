@@ -24,7 +24,11 @@ export function calculateDayKalavelas(
     const iMars = planetarySequence.indexOf("Mars");
     const iJupiter = planetarySequence.indexOf("Jupiter");
     const iMercury = planetarySequence.indexOf("Mercury");
+    const iMoon = planetarySequence.indexOf("Moon");
+    const iVenus = planetarySequence.indexOf("Venus");
     return {
+        Paridhi: { start: timePeriods[iMoon], end: timePeriods[iMoon + 1] },
+        Kodanda: { start: timePeriods[iVenus], end: timePeriods[iVenus + 1] },
         Gulika: { start: timePeriods[iSaturn], end: timePeriods[iSaturn + 1] },
         Kaala: { start: timePeriods[iSun], end: timePeriods[iSun + 1] },
         Mrityu: { start: timePeriods[iMars], end: timePeriods[iMars + 1] },

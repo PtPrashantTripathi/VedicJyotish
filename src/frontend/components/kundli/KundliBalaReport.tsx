@@ -200,6 +200,25 @@ export default function KundliBalaReport({ data }: { data: KundliData }) {
             </section>
 
             <section className="kundli-report-panel">
+                <h2>विंशोपक बल · Vimshopaka</h2>
+                <p className={note}>
+                    The Shodashavarga score uses 16 charts. The six-chart
+                    Shadvarga score is shown for comparison. Both are out of 20.
+                </p>
+                <ReportTable
+                    label="Vimshopaka scores"
+                    columns={["Graha", "Shodashavarga", "Grade", "Shadvarga"]}
+                    rows={[...grahas]
+                        .sort((a, b) => b.shodasha - a.shodasha)
+                        .map(row => [
+                            row.name,
+                            fmt(row.shodasha),
+                            row.grade,
+                            fmt(row.vimshopaka),
+                        ])}
+                />
+            </section>
+            <section className="kundli-report-panel">
                 <h2>इष्ट और कष्ट फल · Ishta &amp; Kashta</h2>
                 <p className={note}>
                     Ishta is the average of Uchcha and Cheshta. Kashta is the

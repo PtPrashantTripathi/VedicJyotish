@@ -11,7 +11,7 @@ export default function ReportTable({
 }) {
     return (
         <div
-            className="overflow-x-auto rounded-xl"
+            className="kundli-table overflow-x-auto rounded-xl"
             role="region"
             aria-label={label}
             tabIndex={0}>

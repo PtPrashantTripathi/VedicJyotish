@@ -2,21 +2,74 @@
 
 The result is calculated from the selected birth instant and location. The
 report uses Swiss Ephemeris, Lahiri sidereal positions, and whole-sign natal
-houses. True Node is the default. The report offers Mean Node as a comparison
-setting for Rahu and Ketu, including in transits. Bhava Chalit is shown
-separately from natal rashi positions.
+houses. The Kundli results page defaults to Mean Node and the calendar Julian
+day of the UTC instant. True Node and the Swiss Ephemeris UT1 correction are
+available in Calculation settings. The selected settings apply to transits too.
+A fraction of a second can affect the ascendant in higher divisions.
 
-| Report               | Method                                                                                                                                                                                                                                                                                                                                                                                             |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Birth summary        | The Sun and Moon's natal longitudes determine tithi, karana, and yoga at birth. The Moon's nakshatra is divided into four equal padas. The Vedic day is counted from local sunrise.                                                                                                                                                                                                                |
-| Grahas and houses    | Sign degrees, lords, whole-sign bhavas, and longitudinal speed come from the natal chart. Graha drishti uses the app's seven classical graha aspect rules. Dignity uses classical sign ownership and natural friendships. Combustion uses the shorter solar longitude separation and the direct/retrograde thresholds listed in the Sharma translation notes. Vargottama compares D1 and D9 signs. |
-| Varga charts         | The 16 Shodashavarga charts use division-specific sign rules. D2 uses the Sun/Moon Hora, D30 uses unequal spans, and D60 uses the natal-sign starting convention. Displayed degrees are projected within each division.                                                                                                                                                                            |
-| Bhava Chalit         | The report can show Placidus or equal houses using their Swiss Ephemeris cusps as boundaries. The Sripati view uses midpoints between adjacent Swiss Ephemeris Sripati house centers as boundaries.                                                                                                                                                                                                |
-| Vimshottari and Tara | The dasha period offset uses the Moon's birth nakshatra and the actual birth instant. Active periods use inclusive starts and exclusive ends. Tara uses the inclusive count from the natal Moon's nakshatra, repeating every nine stars. The Dasha Tara table shows that count to the natal nakshatra of each dasha lord.                                                                          |
-| Transits             | Positions are recomputed for the chosen instant in the birth time zone. The table counts houses separately from natal Lagna and natal Moon.                                                                                                                                                                                                                                                        |
-| Ashtakavarga         | Bhinna tables count contributions from seven classical grahas and the Lagna. Sarva sums the seven planetary rows before reductions. The report includes the Lagna row, Prastara, Trikona and Ekadhipatya reductions, and Rashi, Graha, and Shodhya Pinda. Shodhana occupancy uses the seven classical grahas.                                                                                      |
-| Strength             | Shadbala includes six strengths and their component scores. The report also shows Shadvarga Vimshopaka, Ishta and Kashta, and Bhava Bala with two occupancy options.                                                                                                                                                                                                                               |
-| Advanced             | Arudha and Upapada use classical sign lords and the tenth-from-result rule for a pada in the same or seventh sign. Chara Karakas rank in-sign degrees using the selected seven- or eight-graha convention. Bhava, Hora and Ghati Lagna advance from the Sun's longitude at the sunrise preceding birth. Upagraha and Kalavela positions come from the natal chart.                                 |
+| Report               | Method                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Birth summary        | The birth instant determines the lunar phase, nakshatra, pada, karana and yoga. The civil weekday changes at midnight and the Vedic weekday changes at sunrise.                                                                                                                                                                                                                             |
+| Lagna roles          | Karak lists distinct lords of houses 5, 9 and 1. Marak uses 7 and 2. Badhak uses the lord of house 11 for movable, 9 for fixed and 7 for dual ascendants. Dagdha uses the Tithi Shoonya table within each fortnight.                                                                                                                                                                        |
+| Grahas and houses    | Dignity prioritizes the natal Moolatrikona arc, exaltation, debilitation and ownership, then fivefold friendship. Temporary friendships come from D1 even when grading another division. The lunar nodes use a neutral natural relationship, the Taurus and Scorpio exaltation axis and aspects to houses 5, 7 and 9. Combustion is independent of dignity and uses a 15° limit for Saturn. |
+| Varga charts         | The 16 Shodashavargas and eight additional divisions show the ascendant, nine grahas, Gulika, aspects, sign lords, dignity and 12 houses. D2 uses the solar and lunar Horas. Unequal D30 spans choose the sign and the degree is projected cyclically. D60 starts from the natal sign.                                                                                                      |
+| Bhava Chalit         | Equal and Sripati use the ascendant as the first center. Sripati centers trisect the four quadrants using Swiss Ephemeris Porphyry cusps. Adjacent centers determine boundaries. Placidus uses the cusp as the start and assigns the sign of that cusp.                                                                                                                                     |
+| Vimshottari and Tara | The report uses the Moon’s elapsed nakshatra fraction and a fixed 365.25-day year. Each subperiod takes its lord’s years divided by 120 of its parent. Intervals include the start and exclude the end. Tara counts inclusively from the Moon’s natal nakshatra in a cycle of nine.                                                                                                         |
+| Transits             | Enter local time including seconds in the birth time zone. D1 houses refer to the natal lagna and Moon. D9 and D10 outer-planet houses use their respective transit ascendants. The transit Panchanga shows the civil weekday.                                                                                                                                                              |
+| Ashtakavarga         | Eight contributors supply Prastara and Bhinna rows. Sarva sums the seven planetary rows. Trikona precedes Ekadhipatya. The report counts Lagna and the seven grahas for occupation. For a single occupied sign the other sign retains any excess above the occupied score. Pinda uses only the seven grahas for planetary weights.                                                          |
+| Strength             | Shadbala includes six strengths and their components. The report also shows Shadvarga and Shodashavarga Vimshopaka, Ishta and Kashta, and Bhava Bala with two occupancy options.                                                                                                                                                                                                            |
+| Advanced             | Ten special lagnas, twelve Arudha Padas, three Chara Karaka schemes, Dasha Tara and twelve subsidiary points.                                                                                                                                                                                                                                                                               |
+
+## Calculation choices
+
+- The
+  [Tithi Shoonya table](https://www.astroved.com/us/specials/tithi-shoonya-dosha)
+  and
+  [Dagdha signs by tithi](https://jyotishkalpadrum.blogspot.com/2020/06/Dagdha-Sign-in-tithi.html)
+  use the same pair for Saptami. These are tithi-based rules. The app leaves
+  full and new Moon days unassigned.
+  [Tithi boundaries](https://sites.iitgn.ac.in/homi/assets/files/Sriram-%20HoMI%20Teachers%27%20Workshop%20-Feb%2024.pdf#page=35)
+  follow lunar elongation. The
+  [four fixed karanas](https://namami.gov.in/sites/default/files/Prakshika/Prakashika59%20Siddhanta%20Sundara.pdf#page=120)
+  occupy the first and last three half-tithis.
+- The
+  [additional vargas](https://srath.com/jyoti%E1%B9%A3a/principles-of-divisional-charts/)
+  use five equal D5 parts in the order of the D30 sign rulers, odd/even starts
+  for D6, modality for D8 and a reverse starting sign for D11. D81 and D150 are
+  cyclic, D108 is D12 of D9 and D144 is D12 of D12. The
+  [amsha rulers](https://shatabhishaastrology.com/divisional-chart-deities-bphs/)
+  use natal divisions. D3, D9 and D45 rotate with the natal sign modality.
+  Nature and theme labels are interpretive and vary by lineage.
+- The
+  [special ascendants](https://learn.raashiphal.com/jaimini-and-special-points/special-lagnas/)
+  use elapsed time since the preceding sunrise. Indu counts from the Moon using
+  the two ninth lords’ kalas. Sri projects the Moon’s progress through its star
+  onto the zodiac starting at the ascendant. The degree-based
+  [Varnada convention](https://saptarishisshop.com/a-look-at-the-calculation-of-varnada-lagna-by-abhishekha/)
+  combines the longitudes of Lagna and Hora Lagna modulo 360. Pranapada advances
+  5° per elapsed minute with the Sun’s modality offset. Karakamsa uses the
+  selected Atmakaraka in D9. The seven-role option with Rahu ranks all eight
+  candidates and leaves the sixth rank without a role.
+- Kalavelas use seven planetary eighths and one unruled eighth. At night the
+  first lord is the fifth from the sunrise weekday. The Gulika placement uses
+  the beginning of Saturn’s segment. The five solar points do not have separate
+  beginning and ending positions.
+- Mrityu Bhaga uses
+  [sign-specific degree tables](https://www.scribd.com/document/868446388/Jyotisha-Viveka-Chudamani-Vol-2-Rashmika-K-Janardhana-Rao-Z-Library)
+  with the
+  [Phaladeepika Moon series](https://www.panchanga.lv/?full-site=false&page_id=480).
+  This report uses a
+  [centered half-degree orb](https://jyotish-blog.blogspot.com/2005/02/mrityu-bhaga.html).
+  The marker has no medical or lifespan interpretation.
+- The
+  [Vimshottari year convention](https://tarashastra.com/learn/birth-nakshatra-vimshottari-dasha),
+  [bindu table](https://witchcraftdaily.com/vedic/library/ashtakavarga/index.html)
+  and
+  [Vimshopaka weights](https://navapanchangam.com/learn/strength/vimsopaka-twenty-point-strength)
+  allow comparison across calculators. For Vimshopaka each division contributes
+  its weight times the relationship grade divided by 20. Grades in descending
+  order are 20, 18, 15, 10, 7 and 5. The displayed strength bands begin at 5, 10
+  and 15.
 
 ## Strength conventions
 
@@ -36,7 +89,7 @@ report rounds displayed values to two decimals.
   D1 and D9 parity each contribute 15 for Moon and Venus in even signs or the
   other planets in odd signs. Angular, succedent and cadent houses give 60, 30
   and 15 respectively. The decan order used for the 15-point award is male,
-  neutral, female. Vimshopaka is an independent six-varga score.
+  neutral, female. Vimshopaka is scored separately.
 - **Dig** is the shorter arc from the weak direction divided by three. It uses
   the actual Ascendant, Descendant, MC and IC.
 - **Kala** uses apparent solar time for Nathonnata and the Sun–Moon arc for

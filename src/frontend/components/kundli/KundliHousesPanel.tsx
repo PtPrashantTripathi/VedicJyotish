@@ -1,11 +1,18 @@
 import { useState } from "react";
+import { getRasi } from "src/backend/services/constants/Rasi";
 import type { KundliData } from "src/backend/services/Kundli";
 import {
     chalitSystems,
     getChalit,
     getKundliHouses,
 } from "src/backend/services/KundliDetails";
+import { DMS } from "src/backend/services/utils";
 import ReportTable from "src/frontend/components/kundli/ReportTable";
+
+function longitudeLabel(longitude: number) {
+    const sign = getRasi(longitude);
+    return sign.name.hindi + " " + DMS(sign.degree).toString();
+}
 
 export default function KundliHousesPanel({
     data,
@@ -20,11 +27,11 @@ export default function KundliHousesPanel({
         useState<(typeof chalitSystems)[number]["id"]>("S");
     const mode =
         chalitSystems.find(item => item.id === system) ?? chalitSystems[0];
-    let placements;
+    let report;
     try {
-        placements = getChalit(data, mode, latitude, longitude);
+        report = getChalit(data, mode, latitude, longitude);
     } catch {
-        placements = undefined;
+        report = undefined;
     }
 
     return (
@@ -33,7 +40,8 @@ export default function KundliHousesPanel({
                 <h2>भाव और भावेश · Houses & Lords</h2>
                 <p className="mt-1 mb-3 text-sm text-[var(--c-text-m)]">
                     Whole signs counted from the natal Lagna. Drishti uses the
-                    classical grahas.
+                    classical grahas and the fifth, seventh and ninth aspects of
+                    the nodes.
                 </p>
                 <ReportTable
                     label="Natal houses"
@@ -75,22 +83,53 @@ export default function KundliHousesPanel({
                         ))}
                     </select>
                 </label>
-                {placements ? (
-                    <ReportTable
-                        label="Bhava Chalit placements"
-                        columns={[
-                            "Graha",
-                            "Natal rashi",
-                            "Whole-sign bhava",
-                            "Chalit bhava",
-                        ]}
-                        rows={placements.map(({ planet, house }) => [
-                            planet.name.english,
-                            planet.rasi.name.hindi,
-                            planet.house.num,
-                            house || "—",
-                        ])}
-                    />
+                {report ? (
+                    <>
+                        <p className="mb-3 text-sm">
+                            House changes ·{" "}
+                            {report.placements
+                                .filter(r => r.planet.house.num !== r.house)
+                                .map(r => r.planet.name.english)
+                                .join(", ") || "None"}
+                        </p>
+                        <ReportTable
+                            label="Bhava Chalit placements"
+                            columns={[
+                                "Graha",
+                                "Natal rashi",
+                                "Whole-sign bhava",
+                                "Chalit bhava",
+                            ]}
+                            rows={report.placements.map(({ planet, house }) => [
+                                planet.name.english,
+                                planet.rasi.name.hindi,
+                                planet.house.num,
+                                house || "—",
+                            ])}
+                        />
+                        <h3 className="mt-4 mb-2 font-bold">
+                            भाव संधि · House boundaries
+                        </h3>
+                        <ReportTable
+                            label="Chalit boundaries"
+                            columns={[
+                                "Bhava",
+                                "Rashi",
+                                "Lord",
+                                "Start",
+                                "Madhya",
+                                "End",
+                            ]}
+                            rows={report.houses.map(h => [
+                                h.house,
+                                h.sign.name.hindi,
+                                h.sign.lord,
+                                longitudeLabel(h.start),
+                                longitudeLabel(h.middle),
+                                longitudeLabel(h.end),
+                            ])}
+                        />
+                    </>
                 ) : (
                     <p role="status" className="mt-3 text-sm">
                         This house system is unavailable for the selected

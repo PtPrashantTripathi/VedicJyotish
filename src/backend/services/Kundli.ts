@@ -1,8 +1,13 @@
 // Import utility functions
 import type { DateTime } from "luxon";
+import { calculateKalavelas } from "src/backend/services/calcKalavelas";
 import { getPanchanga } from "src/backend/services/calcPanchanga";
 import { calcRiseSet } from "src/backend/services/calcRiseSet";
-import { Planet, type PlanetEn } from "src/backend/services/constants/Planet";
+import {
+    type KalavelasEn,
+    Planet,
+    type PlanetEn,
+} from "src/backend/services/constants/Planet";
 
 export type LunarNode = "true" | "mean";
 
@@ -28,7 +33,8 @@ export function Kundli(
     longitude: number, // east positive
     latitude: number, // north positive
     altitude: number = 0,
-    node: LunarNode = "true"
+    node: LunarNode = "true",
+    timeBasis: "civil" | "ut1" = "ut1"
 ) {
     // todo : we neet to use tjd_et (Julian Day in Ephemeris Time or Terrestrial Time):
 
@@ -42,15 +48,18 @@ export function Kundli(
 
     // Convert current system time to Julian Day UT
     const utc_dt = datetime.toUTC();
-    const tjd_ut = swe.swe_utc_to_jd(
-        utc_dt.year,
-        utc_dt.month,
-        utc_dt.day,
-        utc_dt.hour,
-        utc_dt.minute,
-        utc_dt.second,
-        swe.SE_GREG_CAL
-    )[1];
+    const tjd_ut =
+        timeBasis === "civil"
+            ? utc_dt.toMillis() / 86400000 + 2440587.5
+            : swe.swe_utc_to_jd(
+                  utc_dt.year,
+                  utc_dt.month,
+                  utc_dt.day,
+                  utc_dt.hour,
+                  utc_dt.minute,
+                  utc_dt.second,
+                  swe.SE_GREG_CAL
+              )[1];
 
     // Ascendant etc. — use swe_houses_ex with SEFLG_SIDEREAL so the Ascendant
     // is in the same sidereal frame as the planets computed with IFLAGS.
@@ -160,37 +169,58 @@ export function Kundli(
     const solarDate = datetime.minus({ days: Number(beforeSunrise) });
     const panchanga = getPanchanga(solarDate, longitude, latitude);
 
-    Object.entries(panchanga.kalavelas.day_kalavelas).forEach(
-        ([name, timespan]) => {
-            planets[name] = new Planet(
+    const daybirth = tjd_ut < solarDay.set_jd;
+    // Seven planetary eighths followed by an unruled eighth. At night
+    // counting starts with the fifth lord from the sunrise weekday.
+    const spans = calculateKalavelas(
+        solarDay.rise_jd,
+        solarDay.set_jd,
+        nextSunrise,
+        solarDate.weekday % 7
+    );
+    const segments = daybirth ? spans.day_kalavelas : spans.night_kalavelas;
+    const ascendants = new Map<number, number>();
+    function ascendantAt(jd: number) {
+        const cached = ascendants.get(jd);
+        if (cached !== undefined) return cached;
+        const degree = swe.swe_houses_ex(
+            jd,
+            swe.SEFLG_SIDEREAL,
+            latitude,
+            longitude,
+            "P"
+        ).ascmc[0];
+        ascendants.set(jd, degree);
+        return degree;
+    }
+    const kalavelas = (Object.keys(segments) as KalavelasEn[]).map(name => {
+        const { start, end } = segments[name];
+        const at = (jd: number) =>
+            new Planet(
                 name,
-                [
-                    swe.swe_houses_ex(
-                        timespan.start,
-                        swe.SEFLG_SIDEREAL,
-                        latitude,
-                        longitude,
-                        "P"
-                    ).ascmc[0],
-                ],
+                [ascendantAt(jd)],
                 [],
                 planets.Ascendant.rasi.rasi_num
             );
-        }
-    );
+        const begin = at(start);
+        planets[name] = begin;
+        return { name, begin, end: at(end) };
+    });
 
     return {
         panchanga,
         julianDay: tjd_ut,
         angles: ascmc,
         node,
+        timeBasis,
+        kalavelas,
         solarDate,
         precedingSunrise: solarDay.rise_jd,
         solarDaySunset: solarDay.set_jd,
         nextSunrise,
         datetime,
         planets,
-        daybirth: tjd_ut < solarDay.set_jd,
+        daybirth,
     };
 }
 

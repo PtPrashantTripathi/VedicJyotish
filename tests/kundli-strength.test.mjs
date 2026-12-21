@@ -18,6 +18,16 @@ const { getKundliStrength, aspectStrength } = await vite.ssrLoadModule(
     "/src/backend/services/KundliStrength.ts"
 );
 
+const loadService = name =>
+    vite.ssrLoadModule("/src/backend/services/" + name + ".ts");
+const { getKarana } = await loadService("constants/Karana");
+const { getTithi } = await loadService("constants/Tithi");
+const details = await loadService("KundliDetails");
+const { vargaChart } = await loadService("KundliPlacements");
+const { getKundliVarga, kundliVargas } = await loadService("KundliVargas");
+const { amshaDeity } = await loadService("KundliAmsha");
+const { getKundliAshtakavarga } = await loadService("KundliAshtakavarga");
+const { calcVimsottariDasa } = await loadService("calcVimsottariDasa/index");
 globalThis.swe = await SwissEPH.init(
     resolve("src/backend/modules/sweph-wasm/src/wasm/swisseph.wasm")
 );
@@ -147,5 +157,178 @@ test("the Jupiter and Saturn conjunction transfers equal and opposite Yuddha Bal
     close(
         grahas.reduce((sum, g) => sum + g.temporal.yuddha, 0),
         0
+    );
+});
+
+test("all 24 charts place the lagna and ten bodies, including Gulika", () => {
+    const data = chart();
+    assert.equal(kundliVargas.length, 24);
+    for (const [division] of kundliVargas) {
+        const { positions, houses } = vargaChart(data, division);
+        assert.equal(positions.length, 11);
+        assert.equal(positions[0].house, 1);
+        assert.equal(houses.length, 12);
+        assert.equal(new Set(houses.flatMap(h => h.occupants)).size, 10);
+        for (const row of positions) {
+            assert.ok(row.sign.degree >= 0 && row.sign.degree < 30);
+            assert.deepEqual(row.aspects, houses[row.house - 1].aspects);
+        }
+    }
+    assert.equal(getKundliVarga(71, 11).name.english, "Gemini");
+    assert.equal(getKundliVarga(229, 11).name.english, "Pisces");
+    assert.equal(getKundliVarga(34, 5).name.english, "Taurus");
+    assert.equal(getKundliVarga(30, 6).name.english, "Libra");
+    assert.equal(getKundliVarga(60, 8).name.english, "Leo");
+    for (const longitude of [0, 29.1, 30, 95.62, 218.4, 359.9]) {
+        for (const d of [81, 150])
+            close(getKundliVarga(longitude, d).degree, (longitude * d) % 30);
+        for (const d of [108, 144]) {
+            const first = getKundliVarga(longitude, d / 12);
+            const second = getKundliVarga(first.range.start + first.degree, 12);
+            assert.deepEqual(getKundliVarga(longitude, d), second);
+        }
+    }
+});
+
+test("deities use natal division boundaries and the parity of the sign", () => {
+    assert.equal(amshaDeity(0, 2).name, "Deva");
+    assert.equal(amshaDeity(30, 2).name, "Pitri");
+    assert.equal(amshaDeity(30, 10).name, "Ananta");
+    assert.equal(amshaDeity(5, 30).name, "Vayu");
+    assert.equal(amshaDeity(30, 60).name, "Chandrarekha");
+    assert.equal(amshaDeity(0, 150), undefined);
+    for (const [d] of kundliVargas) {
+        if ([1, 5, 6, 8, 11, 81, 108, 144, 150].includes(d)) continue;
+        for (let part = 0; part < d; part++)
+            for (const start of [0, 30, 60]) {
+                const deity = amshaDeity(start + (30 * (part + 0.5)) / d, d);
+                assert.ok(deity.name && deity.nature && deity.meaning);
+            }
+    }
+});
+
+test("night Kalavelas start with the fifth lord and share adjacent boundaries", () => {
+    // Early Saturday belongs to Friday's solar day, whose fifth lord is Mars.
+    const night = chart(DateTime.utc(2000, 1, 1, 2));
+    const day = chart();
+    for (const d of [night, day]) {
+        assert.equal(d.kalavelas.length, 7);
+        for (const point of d.kalavelas) {
+            assert.equal(point.begin, d.planets[point.name]);
+            assert.ok(Number.isFinite(point.end.degree));
+        }
+        assert.equal(details.getSpecialLagnas(d).length, 10);
+    }
+    const first = night.kalavelas.find(x => x.name === "Mrityu");
+    close(
+        first.begin.degree,
+        swe.swe_houses_ex(night.solarDaySunset, swe.SEFLG_SIDEREAL, 0, 0, "P")
+            .ascmc[0]
+    );
+    close(first.end.degree, night.planets.Ardhaprahara.degree);
+    close(
+        day.planets.Gulika.degree,
+        swe.swe_houses_ex(day.precedingSunrise, swe.SEFLG_SIDEREAL, 0, 0, "P")
+            .ascmc[0]
+    );
+});
+
+test("Chalit distinguishes centered houses from Placidus starts", () => {
+    const data = Kundli(DateTime.utc(2000, 1, 1, 12), 0, 35);
+    for (const mode of details.chalitSystems) {
+        const { houses, placements } = details.getChalit(data, mode, 35, 0);
+        assert.equal(houses.length, 12);
+        close(
+            mode.centered ? houses[0].middle : houses[0].start,
+            data.angles[0]
+        );
+        for (const h of houses) close(h.end, houses[h.house % 12].start);
+        assert.ok(placements.every(row => row.house >= 1 && row.house <= 12));
+    }
+});
+
+test("three Karaka schemes, calendar dasha boundaries and transit reference frames", () => {
+    const data = Kundli(DateTime.utc(2000, 1, 1, 12), 0, 0, 0, "mean", "civil");
+    close(data.julianDay, 2451545);
+    for (const mode of ["seven", "sevenRahu", "eight"]) {
+        const rows = details.getCharaKarakas(data.planets, mode);
+        assert.equal(
+            rows.filter(r => r.role !== "Unassigned").length,
+            mode === "eight" ? 8 : 7
+        );
+        if (mode !== "seven")
+            close(
+                rows.find(r => r.planet === "Rahu").degree,
+                30 - data.planets.Rahu.rasi.degree
+            );
+    }
+    const periods = calcVimsottariDasa(
+        data.julianDay,
+        data.planets.Moon.nakshatra,
+        data.datetime
+    );
+    assert.equal(periods.length, 9);
+    close(
+        periods.at(-1).EndDate.diff(periods[0].StartDate, "days").days,
+        120 * 365.25
+    );
+    for (const parent of periods) {
+        assert.equal(parent.ChildDasha.length, 9);
+        assert.ok(
+            Math.abs(
+                parent.EndDate.toMillis() -
+                    parent.ChildDasha.at(-1).EndDate.toMillis()
+            ) < 5
+        );
+    }
+    const transit = details.getKundliTransits(
+        data.datetime.plus({ days: 2 }),
+        data
+    );
+    assert.equal(transit.rows.length, 13);
+    assert.equal(transit.rows.filter(r => r.outer).length, 3);
+    assert.equal(transit.rows.filter(r => r.mrityu).length, 9);
+    assert.equal(
+        transit.rows.find(r => r.name === "Gulika").motion,
+        "Stationary"
+    );
+});
+
+test("Prastara reconstructs every bindu and both Vimshopaka scores stay on the 20-point scale", () => {
+    const data = chart();
+    const { sarva, rows } = getKundliAshtakavarga(data.planets);
+    assert.equal(sum(sarva), 337);
+    const moon = rows.find(r => r.planet === "Moon");
+    assert.equal(
+        sum(moon.prastara.find(r => r.contributor === "Moon").bindus),
+        6
+    );
+    assert.equal(
+        sum(moon.prastara.find(r => r.contributor === "Mars").bindus),
+        7
+    );
+    for (const row of rows) {
+        for (const [i, value] of row.points.entries()) {
+            assert.equal(value, sum(row.prastara.map(r => r.bindus[i])));
+            assert.ok(
+                row.ekadhipatya[i] >= 0 && row.ekadhipatya[i] <= row.trikona[i]
+            );
+        }
+    }
+    for (const g of getKundliStrength(data).grahas) {
+        assert.ok(g.shodasha >= 5 && g.shodasha <= 20);
+        assert.ok(g.vimshopaka >= 5 && g.vimshopaka <= 20);
+    }
+});
+
+test("full and new Moon phases and all four fixed karanas have the correct boundaries", () => {
+    for (const mode of [false, true]) {
+        assert.equal(getTithi(0, 168, mode).name.english, "Purnima");
+        assert.equal(getTithi(0, 348, mode).name.english, "Amavasya");
+        assert.equal(getTithi(0, 180, mode).paksha_name.english, "Krishna");
+    }
+    assert.deepEqual(
+        [336, 342, 348, 354, 0, 6].map(x => getKarana(0, x).name.english),
+        ["Vishti", "Sakuni", "Catuspada", "Naga", "Kimstughna", "Bava"]
     );
 });

@@ -97,24 +97,17 @@ export function getKarana(sun_lon: number, moon_lon: number): Karana {
     /** 2. Determine the Karana index (0-59) from the lunar degree. */
     const index = Math.trunc(degree / DEG_PER_KARANA);
 
+    // Indices are zero-based. The seven movable karanas run eight times.
     const details: KaranaDetail =
         index === 0
-            ? /** #60 */
-              KaranaDetailsMap.Kimstughna
-            : index === 56
-              ? /** #57 */
-                KaranaDetailsMap.Sakuni
-              : index === 57
-                ? /** #58 */
-                  KaranaDetailsMap.Catuspada
-                : index === 58
-                  ? /** #59 */
-                    KaranaDetailsMap.Naga
-                  : /**
-                     * All other indices (1-55) are part of the repeating cycle of 7 Karanas. We
-                     * use the modulo operator to find the correct Karana in the cycle.
-                     */
-                    repeatingKaranas[(index - 1) % 7];
+            ? KaranaDetailsMap.Kimstughna
+            : index === 57
+              ? KaranaDetailsMap.Sakuni
+              : index === 58
+                ? KaranaDetailsMap.Catuspada
+                : index === 59
+                  ? KaranaDetailsMap.Naga
+                  : repeatingKaranas[(index - 1) % 7];
 
     if (!details) {
         throw new Error(`No Karana found for degree ${degree}`);

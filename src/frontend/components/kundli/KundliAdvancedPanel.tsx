@@ -1,23 +1,30 @@
 import { useState } from "react";
+import type { Planet } from "src/backend/services/constants/Planet";
 import type { KundliData } from "src/backend/services/Kundli";
 import {
     getCharaKarakas,
     getKundliHouses,
     getNakshatraTara,
     getSpecialLagnas,
+    nakshatraPada,
 } from "src/backend/services/KundliDetails";
-import { getHouse } from "src/backend/services/constants/Houses";
-import { getRasi } from "src/backend/services/constants/Rasi";
 import { DMS } from "src/backend/services/utils";
 import ReportTable from "src/frontend/components/kundli/ReportTable";
 
+function fields(planet: Planet) {
+    return [
+        planet.rasi.name.hindi + " " + DMS(planet.rasi.degree),
+        planet.house.num,
+        planet.nakshatra.name.hindi + " " + nakshatraPada(planet.nakshatra),
+    ];
+}
 export default function KundliAdvancedPanel({ data }: { data: KundliData }) {
-    const [includeRahu, setIncludeRahu] = useState(false);
+    const [mode, setMode] = useState<"seven" | "sevenRahu" | "eight">("seven");
     const houses = getKundliHouses(data);
-    const karakas = getCharaKarakas(data.planets, includeRahu);
+    const karakas = getCharaKarakas(data.planets, mode);
     let specialLagnas: ReturnType<typeof getSpecialLagnas> = [];
     try {
-        specialLagnas = getSpecialLagnas(data);
+        specialLagnas = getSpecialLagnas(data, karakas[0].planet);
     } catch {
         /* Sunrise is unavailable at some locations. */
     }
@@ -31,32 +38,30 @@ export default function KundliAdvancedPanel({ data }: { data: KundliData }) {
                 </p>
                 <ReportTable
                     label="Special lagnas"
-                    columns={["Point", "Rashi", "Degree", "From natal Lagna"]}
-                    rows={[
-                        ...[houses[0], houses[11]].map((row, index) => [
-                            index === 0
-                                ? "Arudha Lagna (A1)"
-                                : "Upapada Lagna (A12)",
-                            row.arudha.name.hindi,
-                            "—",
-                            getHouse(
-                                row.arudha.rasi_num,
-                                data.planets.Ascendant.rasi.rasi_num
-                            ).num,
-                        ]),
-                        ...specialLagnas.map(row => {
-                            const sign = getRasi(row.longitude);
-                            return [
-                                row.label,
-                                sign.name.hindi,
-                                DMS(sign.degree).toString(),
-                                getHouse(
-                                    sign.rasi_num,
-                                    data.planets.Ascendant.rasi.rasi_num
-                                ).num,
-                            ];
-                        }),
+                    columns={[
+                        "Point",
+                        "Rashi",
+                        "Lord",
+                        "Degree",
+                        "Nakshatra · Pada",
+                        "Bhava",
+                        "Theme",
                     ]}
+                    rows={specialLagnas.map(row => [
+                        row.abbr + " · " + row.label,
+                        row.sign.name.hindi,
+                        row.sign.lord,
+                        row.longitude === undefined
+                            ? "—"
+                            : DMS(row.sign.degree).toString(),
+                        row.nakshatra
+                            ? row.nakshatra.name.hindi +
+                              " " +
+                              nakshatraPada(row.nakshatra)
+                            : "—",
+                        row.house,
+                        row.theme,
+                    ])}
                 />
                 <details className="mt-4 rounded-lg border border-[var(--c-border)] p-3">
                     <summary className="mb-2 cursor-pointer font-semibold">
@@ -78,16 +83,33 @@ export default function KundliAdvancedPanel({ data }: { data: KundliData }) {
                 <label className="kundli-report-control">
                     Convention
                     <select
-                        value={String(includeRahu)}
+                        value={mode}
                         onChange={event =>
-                            setIncludeRahu(event.target.value === "true")
+                            setMode(event.target.value as typeof mode)
                         }>
-                        <option value="false">Seven classical grahas</option>
-                        <option value="true">
-                            Eight grahas with reverse Rahu degree
+                        <option value="seven">Seven classical grahas</option>
+                        <option value="sevenRahu">
+                            Seven roles including Rahu
+                        </option>
+                        <option value="eight">
+                            Eight roles including Rahu
                         </option>
                     </select>
                 </label>
+                <p className="mb-3 text-sm">
+                    Atmakaraka · <strong>{karakas[0].planet}</strong> ·
+                    Karakamsa ·{" "}
+                    <strong>
+                        {specialLagnas.find(row => row.abbr === "KL")?.sign.name
+                            .hindi || "—"}
+                    </strong>
+                </p>
+                {mode === "sevenRahu" && (
+                    <p className="mb-3 text-sm">
+                        All eight candidates are ranked. The sixth rank has no
+                        separate Pitri role in this convention.
+                    </p>
+                )}
                 <ReportTable
                     label="Chara Karakas"
                     columns={["Karaka", "Graha", "Ranking degree"]}
@@ -106,7 +128,12 @@ export default function KundliAdvancedPanel({ data }: { data: KundliData }) {
                 </p>
                 <ReportTable
                     label="Dasha Tara"
-                    columns={["Dasha lord", "Natal nakshatra", "Tara"]}
+                    columns={[
+                        "Dasha lord",
+                        "Natal nakshatra",
+                        "Tara",
+                        "Traditional theme",
+                    ]}
                     rows={Object.values(data.planets)
                         .filter(
                             planet =>
@@ -122,28 +149,54 @@ export default function KundliAdvancedPanel({ data }: { data: KundliData }) {
                                 planet.name.english,
                                 planet.nakshatra.name.hindi,
                                 `${tara.number} · ${tara.name}`,
+                                tara.theme,
                             ];
                         })}
                 />
             </section>
             <section className="kundli-report-panel">
                 <h2>उपग्रह · Upagrahas & Kalavelas</h2>
+                <p className="mt-1 mb-3 text-sm text-[var(--c-text-m)]">
+                    The five solar points have fixed positions for the birth
+                    instant. The seven Kalavelas use the ascendants at both ends
+                    of their {data.daybirth ? "daytime" : "nighttime"} segments.
+                </p>
                 <ReportTable
                     label="Upagraha positions"
-                    columns={["Point", "Group", "Rashi", "Degree", "Bhava"]}
+                    columns={[
+                        "Solar point",
+                        "Rashi · degree",
+                        "Bhava",
+                        "Nakshatra · Pada",
+                    ]}
                     rows={Object.values(data.planets)
-                        .filter(
-                            planet =>
-                                planet.type === "Upagraha" ||
-                                planet.type === "Kalavelas"
-                        )
+                        .filter(p => p.type === "Upagraha")
                         .map(planet => [
-                            planet.name.english,
-                            planet.type,
-                            planet.rasi.name.hindi,
-                            DMS(planet.rasi.degree).toString(),
-                            planet.house.num,
+                            planet.name.english === "Chapa"
+                                ? "Indrachapa"
+                                : planet.name.english,
+                            ...fields(planet),
                         ])}
+                />
+                <h3 className="mt-4 mb-2 font-bold">
+                    कालवेला · Segment boundaries
+                </h3>
+                <ReportTable
+                    label="Kalavela boundaries"
+                    columns={[
+                        "Point",
+                        "Begin",
+                        "Start bhava",
+                        "Start star · Pada",
+                        "End",
+                        "End bhava",
+                        "End star · Pada",
+                    ]}
+                    rows={data.kalavelas.map(({ name, begin, end }) => [
+                        name === "Kaala" ? "Kala" : name,
+                        ...fields(begin),
+                        ...fields(end),
+                    ])}
                 />
             </section>
         </div>
