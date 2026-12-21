@@ -51,12 +51,12 @@ export const pageDetails: Record<ValidPageType, PageDetail> = {
     },
     MonthlyCalendar: {
         icon: FaCalendarAlt,
-        title: "मासिक कैलेंडर",
-        subtitle: "मास, पक्ष, तिथि और त्यौहार",
+        title: "मासिक पंचांग",
+        subtitle: "मास, पक्ष, तिथि और संक्रांति",
         description:
-            "किसी भी महीने के लिए हिन्दू त्योहारों, तिथियों और पंचांग विवरणों को देखें",
+            "किसी भी महीने के लिए प्रमुख तिथियाँ, संक्रांति और दैनिक पंचांग देखें",
         nav: true,
-        actionMessage: "कैलेंडर देखें",
+        actionMessage: "मासिक पंचांग देखें",
     },
     KundliForm: {
         icon: KundliSVG,

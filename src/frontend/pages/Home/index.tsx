@@ -4,7 +4,7 @@ import { FaArrowRight, FaMapMarkerAlt, FaSun } from "react-icons/fa";
 import { getPanchanga } from "src/backend/services/calcPanchanga";
 import ToolLink from "src/frontend/components/ToolLink";
 import { useSessionContext } from "src/frontend/contexts/SessionContext";
-import { type ValidPageType, pageDetails } from "src/frontend/pages";
+import { pageDetails,type ValidPageType } from "src/frontend/pages";
 
 const toolGroups = [
     {
@@ -25,7 +25,7 @@ const toolGroups = [
         ],
     },
     {
-        title: "Calendar & timing",
+        title: "Panchang & timing",
         tools: [
             {
                 page: "Panchang",
@@ -35,9 +35,9 @@ const toolGroups = [
             },
             {
                 page: "MonthlyCalendar",
-                title: "Hindu Calendar",
+                title: "Monthly Panchang",
                 description:
-                    "Browse the Hindu lunar month, festivals and important dates.",
+                    "Explore daily tithis, lunar phases and Sankranti timings for the month.",
             },
             {
                 page: "HinduTime",

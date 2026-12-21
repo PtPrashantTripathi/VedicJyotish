@@ -2,10 +2,10 @@ import { FaBars, FaCog, FaSun } from "react-icons/fa";
 import ToolLink from "src/frontend/components/ToolLink";
 import { useSessionContext } from "src/frontend/contexts/SessionContext";
 
-export const primaryTools = [
+const primaryTools = [
     { page: "KundliForm", label: "Janam Kundli" },
     { page: "Panchang", label: "Daily Panchang" },
-    { page: "MonthlyCalendar", label: "Calendar" },
+    { page: "MonthlyCalendar", label: "Monthly Panchang" },
     { page: "KundliMatching", label: "Kundli Milan" },
     { page: "HinduTime", label: "Hindu Time" },
 ] as const;

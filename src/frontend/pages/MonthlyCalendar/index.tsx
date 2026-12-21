@@ -1,387 +1,357 @@
+import "../Panchang/panchang.css";
+import "./monthly.css";
+
 import { DateTime } from "luxon";
-import { useMemo, useState } from "react";
-import { FaArrowLeft, FaArrowRight, FaSun } from "react-icons/fa";
-import { getPanchanga } from "src/backend/services/calcPanchanga";
-import Loader from "src/frontend/components/Loader";
-import ToolPageBanner from "src/frontend/components/ToolPageBanner";
+import { type KeyboardEvent, useMemo, useRef, useState } from "react";
+import { FaChevronRight, FaListUl, FaMoon, FaSun, FaTh } from "react-icons/fa";
+import {
+    type CalendarDay,
+    getMonthlyPanchang,
+} from "src/backend/services/calcPanchanga/monthly";
 import { useSessionContext } from "src/frontend/contexts/SessionContext";
 import { useLang } from "src/frontend/i18n";
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+import PanchangHeader from "../Panchang/PanchangHeader";
+import DayPreview from "./DayPreview";
+import { monthFormat } from "./format";
+import MonthPicker from "./MonthPicker";
+import MoonPhase from "./MoonPhase";
 
-export default function MonthlyCalendar() {
-    const session = useSessionContext();
-    const { t } = useLang();
+const arrows: Record<string, number> = {
+    ArrowLeft: -1,
+    ArrowRight: 1,
+    ArrowUp: -7,
+    ArrowDown: 7,
+};
 
-    const today = DateTime.now().setZone(session.searchParams.tznm);
-    const [currentMonth, setCurrentMonth] = useState(today);
-    const [currentIndex, setCurrentIndex] = useState(today.day - 1);
-
-    const monthData = useMemo(() => {
-        const startOfMonth = currentMonth
-            .setZone(session.searchParams.tznm, { keepLocalTime: true })
-            .startOf("month");
-        const daysInMonth = currentMonth.endOf("month").day;
-        return Array.from({ length: daysInMonth }, (_, i) =>
-            getPanchanga(
-                startOfMonth.set({ day: i + 1 }) as DateTime<true>,
-                session.searchParams.lon,
-                session.searchParams.lat
-            )
+export default function MonthlyPanchang() {
+    const { searchParams, updateSearchParams } = useSessionContext();
+    const { isHindi: hi } = useLang();
+    const [list, setList] = useState(false);
+    const [format24, setFormat24] = useState(false);
+    const { date, month, name, time, eventName } = monthFormat(hi, format24);
+    const { tznm, lon, lat } = searchParams;
+    const today = DateTime.now().setZone(tznm);
+    const selected = DateTime.fromISO(searchParams.date, { zone: tznm });
+    const first = searchParams.date.slice(0, 7) + "-01";
+    const days = useMemo(() => {
+        const start = DateTime.fromISO(first, { zone: tznm });
+        return start.isValid ? getMonthlyPanchang(start, lon, lat) : [];
+    }, [first, tznm, lon, lat]);
+    const grid = useRef<HTMLDivElement>(null);
+    const preview = useRef<HTMLElement>(null);
+    const entry = days[selected.day - 1];
+    const valid = days.flatMap(d => (d.panchang ? [d.panchang] : []));
+    const months = [...new Set(valid.map(month))].join(" → ");
+    const samvat = [
+        ...new Set(valid.map(d => d.samvatsara.vikrama_samvat)),
+    ].join(" → ");
+    const startOffset = selected.startOf("month").weekday % 7;
+    const total = Math.ceil((startOffset + days.length) / 7) * 7;
+    const weekdays = hi
+        ? ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"]
+        : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    function select(day: DateTime) {
+        const iso = day.toISODate();
+        if (!iso || day.year < 1000 || day.year > 9999) return;
+        updateSearchParams({ date: iso, tz: day.offset / 60, save: false });
+    }
+    function pick(day: DateTime) {
+        select(day);
+        // Keep the selected day's heading in view when the preview stacks below the month.
+        if (window.matchMedia("(max-width: 940px)").matches) {
+            requestAnimationFrame(() =>
+                preview.current?.firstElementChild?.scrollIntoView({
+                    block: "nearest",
+                })
+            );
+        }
+    }
+    function move(e: KeyboardEvent) {
+        if (!arrows[e.key] || e.altKey || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        select(selected.plus({ days: arrows[e.key] }));
+        requestAnimationFrame(() =>
+            grid.current
+                ?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+                ?.focus()
         );
-    }, [
-        currentMonth,
-        session.searchParams.lon,
-        session.searchParams.lat,
-        session.searchParams.tznm,
-    ]);
+    }
 
-    if (monthData.length === 0) return <Loader />;
-
-    const safeIndex = Math.min(currentIndex, monthData.length - 1);
-    const currentData = monthData[safeIndex];
-
-    // Calendar grid — pad with empty cells for weekday alignment
-    const firstWeekday = currentMonth.startOf("month").weekday % 7; // 0=Sun
-
-    const DETAIL_ROWS = [
-        {
-            key: "तिथि",
-            val: `${currentData.tithi.name.hindi}, ${currentData.tithi.paksha_name.hindi}`,
-            time: `${currentData.tithi.start.dt.toFormat("dd-MMM hh:mma")} → ${currentData.tithi.end.dt.toFormat("dd-MMM hh:mma")}`,
-        },
-        {
-            key: "नक्षत्र",
-            val: currentData.nakshatra.name.hindi,
-            time: `${currentData.nakshatra.start.dt.toFormat("dd-MMM hh:mma")} → ${currentData.nakshatra.end.dt.toFormat("dd-MMM hh:mma")}`,
-        },
-        {
-            key: "योग",
-            val: currentData.yoga.name.hindi,
-            time: `${currentData.yoga.start.dt.toFormat("dd-MMM hh:mma")} → ${currentData.yoga.end.dt.toFormat("dd-MMM hh:mma")}`,
-        },
-        {
-            key: "करण",
-            val: currentData.karana.name.hindi,
-            time: `${currentData.karana.start.dt.toFormat("dd-MMM hh:mma")} → ${currentData.karana.end.dt.toFormat("dd-MMM hh:mma")}`,
-        },
-        { key: "वार", val: currentData.vara.name.hindi, time: "" },
-        { key: "माह", val: currentData.masa.name.hindi, time: "" },
-        {
-            key: "वर्ष",
-            val: `${currentData.samvatsara.vikrama_samvat} — ${currentData.samvatsara.name.hindi}`,
-            time: "",
-        },
-        { key: "चंद्र राशि", val: currentData.moon_rashi.name.hindi, time: "" },
-        { key: "सूर्य राशि", val: currentData.sun_rashi.name.hindi, time: "" },
-        {
-            key: "सूर्योदय",
-            val: currentData.sunrise.dt.toFormat("hh:mm:ss a"),
-            time: "",
-        },
-        {
-            key: "सूर्यास्त",
-            val: currentData.sunset.dt.toFormat("hh:mm:ss a"),
-            time: "",
-        },
-    ];
+    function cell({ date: day, panchang: p, events }: CalendarDay) {
+        const current = day.hasSame(today, "day");
+        const active = day.day === selected.day;
+        const solar = events.some(e => e.kind === "sankranti");
+        const extra = events.find(e => e.kind === "tithi" && e.betweenSunrises);
+        const label = p ? name(p.tithi.name) : "—";
+        const description = [
+            date(day, "cccc, d LLLL yyyy"),
+            p
+                ? name(p.tithi.paksha_name) +
+                  " " +
+                  label +
+                  ", " +
+                  name(p.nakshatra.name)
+                : hi
+                  ? "अनुपलब्ध"
+                  : "Unavailable",
+            ...events
+                .filter(e => e.kind === "sankranti" || e.betweenSunrises)
+                .map(eventName),
+        ].join(", ");
+        const number = p && ((p.tithi.tithi_num - 1) % 15) + 1;
+        return (
+            <button
+                key={day.day}
+                type="button"
+                className="mp-cell"
+                aria-label={description}
+                title={description}
+                aria-pressed={active}
+                aria-current={current ? "date" : undefined}
+                tabIndex={active ? 0 : -1}
+                onKeyDown={move}
+                onClick={() => pick(day)}>
+                <span className="mp-top">
+                    <strong>{day.day}</strong>
+                    {solar && <FaSun className="mp-solar" aria-hidden="true" />}
+                    {p && <MoonPhase angle={p.tithi.lunarphase} />}
+                </span>
+                <span
+                    className="mp-label"
+                    data-highlight={
+                        number === 11 || number === 15 || Boolean(extra)
+                    }>
+                    <span className="mp-long">{label}</span>
+                    <span className="mp-short">
+                        {p
+                            ? (p.tithi.tithi_num <= 15
+                                  ? hi
+                                      ? "शु"
+                                      : "S"
+                                  : hi
+                                    ? "कृ"
+                                    : "K") +
+                              " " +
+                              number
+                            : label}
+                    </span>
+                </span>
+                {extra ? (
+                    <span className="mp-extra">+ {name(extra.name)}</span>
+                ) : (
+                    p && (
+                        <span className="mp-star">
+                            {name(p.nakshatra.name)}
+                        </span>
+                    )
+                )}
+            </button>
+        );
+    }
 
     return (
-        <div
-            className="min-h-screen pb-4"
-            style={{ background: "var(--c-bg)" }}>
-            {/* Page header */}
-            <ToolPageBanner title={t("monthlyCalendar")} hindi="हिन्दू पंचांग">
-                {session.searchParams.city}
-            </ToolPageBanner>
-
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                {/* ── Left Panel: Day Details ── */}
-                <div className="lg:col-span-1">
-                    <div
-                        className="overflow-hidden rounded-2xl"
-                        style={{
-                            background: "var(--c-surface)",
-                            border: "1px solid var(--c-border)",
-                            boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
-                        }}>
-                        {/* Day Header */}
-                        <div
-                            className="px-4 py-3"
-                            style={{
-                                background: "var(--c-warm)",
-                                borderBottom: "1px solid var(--c-border)",
-                            }}>
-                            <h4
-                                className="text-base font-bold"
-                                style={{ color: "var(--c-maroon)" }}>
-                                {currentData.datetime.toFormat(
-                                    "EEE, dd MMM yyyy"
-                                )}
-                            </h4>
-                            <div className="mt-2 flex items-center gap-2">
-                                <img
-                                    height={32}
-                                    width={32}
-                                    src={`./assets/icon/moon/moon${currentData.tithi.tithi_num}.png`}
-                                    alt=""
-                                />
-                                <p
-                                    className="text-sm"
-                                    style={{ color: "var(--c-text-2)" }}>
-                                    {currentData.tithi.name.hindi},{" "}
-                                    {currentData.tithi.paksha_name.hindi}
-                                    <br />
-                                    <span
-                                        className="text-xs"
-                                        style={{ color: "var(--c-text-m)" }}>
-                                        {currentData.masa.name.hindi},{" "}
-                                        {currentData.samvatsara.vikrama_samvat}
-                                    </span>
-                                </p>
+        <div className="pan-page mp-page" lang={hi ? "hi" : "en"}>
+            <PanchangHeader
+                date={selected}
+                monthPicker={<MonthPicker date={selected} select={select} />}
+            />
+            <div className="mp-bar">
+                <div className="mp-summary">
+                    {months ? (
+                        <>
+                            <div>
+                                <FaMoon aria-hidden="true" />
+                                <span>
+                                    <small>
+                                        {hi ? "अमान्त मास" : "Amanta month"}
+                                    </small>
+                                    {months}
+                                </span>
                             </div>
-                        </div>
-
-                        {/* Details Table */}
-                        <div className="px-4 py-2">
-                            <table className="w-full text-sm">
-                                <tbody>
-                                    {DETAIL_ROWS.map(row => (
-                                        <tr
-                                            key={row.key}
-                                            className="border-b last:border-b-0"
-                                            style={{
-                                                borderColor: "var(--c-border)",
-                                            }}>
-                                            <td
-                                                className="py-2 pr-2 text-xs font-semibold whitespace-nowrap"
-                                                style={{
-                                                    color: "var(--c-text-m)",
-                                                    width: "28%",
-                                                }}>
-                                                {row.key}
-                                            </td>
-                                            <td
-                                                className="py-2 font-medium"
-                                                style={{
-                                                    color: "var(--c-maroon)",
-                                                }}>
-                                                {row.val}
-                                            </td>
-                                            {row.time && (
-                                                <td
-                                                    className="py-2 text-right text-[10px] whitespace-nowrap"
-                                                    style={{
-                                                        color: "var(--c-primary)",
-                                                    }}>
-                                                    {row.time}
-                                                </td>
-                                            )}
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {/* Sunrise/Sunset quick bar */}
-                        <div
-                            className="grid grid-cols-2 gap-0"
-                            style={{ borderTop: "1px solid var(--c-border)" }}>
-                            <div
-                                className="flex items-center gap-2 px-4 py-3"
-                                style={{
-                                    background: "#FFFBEB",
-                                    borderRight: "1px solid var(--c-border)",
-                                }}>
-                                <FaSun
-                                    className="h-5 w-5 shrink-0"
-                                    style={{ color: "#D97706" }}
-                                />
-                                <div>
-                                    <p
-                                        className="text-[9px] font-semibold uppercase"
-                                        style={{ color: "#D97706" }}>
-                                        सूर्योदय
-                                    </p>
-                                    <p
-                                        className="text-xs font-bold"
-                                        style={{ color: "#D97706" }}>
-                                        {currentData.sunrise.dt.toFormat(
-                                            "hh:mm a"
-                                        )}
-                                    </p>
-                                </div>
+                            <div>
+                                <FaSun aria-hidden="true" />
+                                <span>
+                                    <small>
+                                        {hi ? "विक्रम संवत" : "Vikram Samvat"}
+                                    </small>
+                                    {samvat}
+                                </span>
                             </div>
-                            <div
-                                className="flex items-center gap-2 px-4 py-3"
-                                style={{ background: "#FFF7ED" }}>
-                                <FaSun
-                                    className="h-5 w-5 shrink-0"
-                                    style={{ color: "#EA580C" }}
-                                />
-                                <div>
-                                    <p
-                                        className="text-[9px] font-semibold uppercase"
-                                        style={{ color: "#EA580C" }}>
-                                        सूर्यास्त
-                                    </p>
-                                    <p
-                                        className="text-xs font-bold"
-                                        style={{ color: "#EA580C" }}>
-                                        {currentData.sunset.dt.toFormat(
-                                            "hh:mm a"
-                                        )}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        </>
+                    ) : (
+                        <p>
+                            {hi
+                                ? "इस माह का पंचांग उपलब्ध नहीं है।"
+                                : "No Panchang available this month."}
+                        </p>
+                    )}
                 </div>
-
-                {/* ── Right Panel: Monthly Calendar Grid ── */}
-                <div className="lg:col-span-2">
-                    <div
-                        className="overflow-hidden rounded-2xl"
-                        style={{
-                            background: "var(--c-surface)",
-                            border: "1px solid var(--c-border)",
-                        }}>
-                        {/* Month Navigation */}
-                        <div
-                            className="flex items-center justify-between px-4 py-3"
-                            style={{
-                                background: "var(--c-warm)",
-                                borderBottom: "1px solid var(--c-border)",
-                            }}>
-                            <button
-                                onClick={() => {
-                                    setCurrentMonth(m => m.minus({ month: 1 }));
-                                    setCurrentIndex(0);
-                                }}
-                                className="flex h-8 w-8 items-center justify-center rounded-full transition"
-                                style={{
-                                    color: "var(--c-primary)",
-                                    background: "rgba(212,163,115,0.1)",
-                                }}>
-                                <FaArrowLeft size={12} />
-                            </button>
-                            <h3
-                                className="text-base font-bold"
-                                style={{ color: "var(--c-maroon)" }}>
-                                {currentMonth.toFormat("MMMM yyyy")}
-                            </h3>
-                            <button
-                                onClick={() => {
-                                    setCurrentMonth(m => m.plus({ month: 1 }));
-                                    setCurrentIndex(0);
-                                }}
-                                className="flex h-8 w-8 items-center justify-center rounded-full transition"
-                                style={{
-                                    color: "var(--c-primary)",
-                                    background: "rgba(212,163,115,0.1)",
-                                }}>
-                                <FaArrowRight size={12} />
-                            </button>
-                        </div>
-
-                        {/* Weekday headers */}
-                        <div
-                            className="grid grid-cols-7 border-b"
-                            style={{ borderColor: "var(--c-border)" }}>
-                            {WEEKDAYS.map(wd => (
-                                <div
-                                    key={wd}
-                                    className="py-2 text-center text-[10px] font-bold uppercase"
-                                    style={{
-                                        color:
-                                            wd === "Sun"
-                                                ? "var(--c-primary)"
-                                                : "var(--c-text-m)",
-                                    }}>
-                                    {wd}
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Day cells */}
-                        <div className="grid grid-cols-7">
-                            {Array.from({ length: firstWeekday }, (_, i) => (
-                                <div key={`empty-${i}`} />
-                            ))}
-
-                            {monthData.map((dayData, idx) => {
-                                const dayNum = idx + 1;
-                                const isToday =
-                                    currentMonth.hasSame(today, "month") &&
-                                    dayNum === today.day;
-                                const isSelected = idx === safeIndex;
-                                const isWeekend =
-                                    (firstWeekday + idx) % 7 === 0;
-
-                                return (
-                                    <button
-                                        key={dayNum}
-                                        onClick={() => setCurrentIndex(idx)}
-                                        className="flex flex-col items-center p-1.5 transition-all"
-                                        style={{
-                                            background: isSelected
-                                                ? "linear-gradient(135deg, var(--c-primary), var(--c-maroon))"
-                                                : isToday
-                                                  ? "rgba(212,163,115,0.08)"
-                                                  : "transparent",
-                                            borderRadius:
-                                                isSelected || isToday
-                                                    ? "10px"
-                                                    : "0",
-                                        }}>
-                                        <span
-                                            className="text-sm leading-none font-bold"
-                                            style={{
-                                                color: isSelected
-                                                    ? "#fff"
-                                                    : isToday
-                                                      ? "var(--c-primary)"
-                                                      : isWeekend
-                                                        ? "#DC2626"
-                                                        : "var(--c-text)",
-                                            }}>
-                                            {dayNum}
-                                        </span>
-                                        <span
-                                            className="mt-0.5 max-w-full truncate text-[8px] leading-none"
-                                            style={{
-                                                color: isSelected
-                                                    ? "rgba(255,255,255,0.8)"
-                                                    : "var(--c-text-m)",
-                                            }}>
-                                            {dayData.tithi.name.hindi.slice(
-                                                0,
-                                                6
-                                            )}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-
-                        {/* Legend */}
-                        <div
-                            className="flex items-center gap-4 px-4 py-2 text-[10px]"
-                            style={{
-                                borderTop: "1px solid var(--c-border)",
-                                color: "var(--c-text-m)",
-                            }}>
-                            <span>● = Selected</span>
-                            <span style={{ color: "var(--c-primary)" }}>
-                                ● = Today
-                            </span>
-                            <span style={{ color: "#DC2626" }}>
-                                Sun = Sunday
-                            </span>
-                        </div>
-                    </div>
+                <div
+                    className="mp-switch"
+                    role="group"
+                    aria-label={hi ? "पंचांग दृश्य" : "Panchang view"}>
+                    <button
+                        type="button"
+                        aria-pressed={!list}
+                        onClick={() => setList(false)}>
+                        <FaTh />
+                        {hi ? "पूरा माह" : "Month"}
+                    </button>
+                    <button
+                        type="button"
+                        aria-pressed={list}
+                        onClick={() => setList(true)}>
+                        <FaListUl />
+                        {hi ? "प्रमुख तिथियाँ" : "Key dates"}
+                    </button>
                 </div>
             </div>
+            <div className="pan-local">
+                <span>
+                    {hi ? "स्थानीय समय" : "Local time"} · {tznm}
+                </span>
+                <div
+                    role="group"
+                    aria-label={hi ? "समय प्रारूप" : "Clock format"}>
+                    <button
+                        type="button"
+                        aria-pressed={!format24}
+                        onClick={() => setFormat24(false)}>
+                        12h
+                    </button>
+                    <button
+                        type="button"
+                        aria-pressed={format24}
+                        onClick={() => setFormat24(true)}>
+                        24h
+                    </button>
+                </div>
+            </div>
+            {entry && (
+                <div className="mp-layout">
+                    {list ? (
+                        <section className="mp-list pan-panel">
+                            <h2>
+                                <FaListUl />
+                                {hi
+                                    ? "प्रमुख तिथियाँ और संक्रांति"
+                                    : "Key tithis & Sankranti"}
+                            </h2>
+                            {days.map(
+                                item =>
+                                    item.events.length > 0 && (
+                                        <button
+                                            type="button"
+                                            key={item.date.day}
+                                            onClick={() => pick(item.date)}
+                                            aria-pressed={item === entry}>
+                                            <span className="mp-stamp">
+                                                <strong>{item.date.day}</strong>
+                                                {date(item.date, "ccc")}
+                                            </span>
+                                            <span className="mp-events">
+                                                {item.events.map(e => (
+                                                    <span
+                                                        key={
+                                                            e.kind +
+                                                            e.start.toMillis()
+                                                        }>
+                                                        <strong>
+                                                            {eventName(e)}
+                                                        </strong>
+                                                        <span>
+                                                            {time(e.start)}
+                                                            {e.kind ===
+                                                                "tithi" &&
+                                                                " – " +
+                                                                    time(e.end)}
+                                                        </span>
+                                                        {e.kind === "tithi" &&
+                                                            e.betweenSunrises && (
+                                                                <small>
+                                                                    {hi
+                                                                        ? "दो सूर्योदय के बीच"
+                                                                        : "Between sunrises"}
+                                                                </small>
+                                                            )}
+                                                    </span>
+                                                ))}
+                                            </span>
+                                            <FaChevronRight />
+                                        </button>
+                                    )
+                            )}
+                        </section>
+                    ) : (
+                        <section
+                            className="mp-sheet"
+                            aria-label={date(selected, "LLLL yyyy")}>
+                            <div className="mp-grid" ref={grid}>
+                                {weekdays.map(label => (
+                                    <div key={label} className="mp-weekday">
+                                        {label}
+                                    </div>
+                                ))}
+                                {Array.from({ length: total }, (_, idx) => {
+                                    const i = idx - startOffset;
+                                    if (days[i]) return cell(days[i]);
+                                    const other = days[0].date.plus({
+                                        days: i,
+                                    });
+                                    return (
+                                        <button
+                                            key={other.toISODate()}
+                                            type="button"
+                                            tabIndex={-1}
+                                            onClick={() => select(other)}
+                                            className="mp-outside"
+                                            aria-label={date(
+                                                other,
+                                                "d LLLL yyyy"
+                                            )}
+                                            disabled={
+                                                other.year < 1000 ||
+                                                other.year > 9999
+                                            }>
+                                            {other.day}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            <div className="mp-key">
+                                <span>
+                                    <MoonPhase angle={90} />
+                                    {hi ? "शुक्ल पक्ष" : "Shukla (S)"}
+                                </span>
+                                <span>
+                                    <MoonPhase angle={270} />
+                                    {hi ? "कृष्ण पक्ष" : "Krishna (K)"}
+                                </span>
+                                <span>
+                                    <FaSun className="mp-solar" />
+                                    {hi ? "संक्रांति" : "Sankranti"}
+                                </span>
+                                <span>
+                                    <i />
+                                    {hi ? "आज" : "Today"}
+                                </span>
+                            </div>
+                        </section>
+                    )}
+                    <aside
+                        ref={preview}
+                        className="mp-preview"
+                        aria-label={hi ? "चुना हुआ दिन" : "Selected day"}>
+                        <DayPreview entry={entry} format24={format24} />
+                    </aside>
+                </div>
+            )}
+            <p className="pan-note">
+                {hi
+                    ? "हर दिन की तिथि और नक्षत्र स्थानीय सूर्योदय पर लिए गए हैं। + से चिह्नित तिथि दो सूर्योदय के बीच ही शुरू और समाप्त होती है। प्रमुख तिथियों में तिथि का समय और सूर्य के राशि प्रवेश का क्षण दिखाया गया है। व्रत की तारीख परंपरा के अनुसार अलग हो सकती है।"
+                    : "Tithis and Nakshatras are shown at local sunrise. A + marks a key tithi that begins and ends between sunrises. Key dates show tithi intervals and solar ingress times. Fasting dates may vary by tradition."}
+            </p>
         </div>
     );
 }

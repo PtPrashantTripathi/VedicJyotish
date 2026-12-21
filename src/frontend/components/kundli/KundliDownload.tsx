@@ -1,7 +1,9 @@
 import type { DateTime } from "luxon";
 import { useState } from "react";
 import { FaDownload } from "react-icons/fa";
+import { SiOpenai } from "react-icons/si";
 import type { KundliData } from "src/backend/services/Kundli";
+import type { KundliReport } from "src/backend/services/KundliChat";
 import {
     buildKundliExport,
     type KundliExportOptions,
@@ -9,10 +11,9 @@ import {
 } from "src/backend/services/KundliExport";
 import { loadPhalDb } from "src/backend/services/phalLoader";
 
-function saveJson(
-    filename: string,
-    report: ReturnType<typeof buildKundliExport>
-) {
+import KundliShare from "./KundliShare";
+
+function saveJson(filename: string, report: KundliReport) {
     const blob = new Blob([JSON.stringify(report, null, 2)], {
         type: "application/json;charset=utf-8",
     });
@@ -42,12 +43,13 @@ export default function KundliDownload({
     "name" | "dagdhaMethod" | "karakaMode" | "extendedBhava"
 >) {
     const [includeExtras, setIncludeExtras] = useState(false);
-    const [busy, setBusy] = useState(false);
+    const [busy, setBusy] = useState<"download" | "chat">();
+    const [share, setShare] = useState<KundliReport>();
     const [error, setError] = useState("");
     const invalidTime = transitAt && !transitAt.isValid;
-    async function download() {
+    async function prepare(action: "download" | "chat") {
         if (busy || (transitAt && !transitAt.isValid)) return;
-        setBusy(true);
+        setBusy(action);
         setError("");
         try {
             if (includeExtras) {
@@ -65,33 +67,55 @@ export default function KundliDownload({
                 transitAt,
                 includeExtras,
             });
-            saveJson(
-                kundliFilename(options.name, report.birth_details.date),
-                report
-            );
+            if (action === "chat") setShare(report);
+            else
+                saveJson(
+                    kundliFilename(options.name, report.birth_details.date),
+                    report
+                );
         } catch {
             setError(
                 "Could not prepare the JSON. Check the transit date or try again."
             );
         } finally {
-            setBusy(false);
+            setBusy(undefined);
         }
     }
     return (
-        <div className="flex flex-col items-start gap-2 sm:max-w-xs sm:items-end sm:text-right">
-            <button
-                type="button"
-                onClick={download}
-                disabled={busy || invalidTime}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[var(--c-maroon)] shadow-sm transition hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60 sm:w-auto">
-                <FaDownload aria-hidden="true" />
-                {busy ? "Preparing JSON…" : "Download Kundli JSON"}
-            </button>
+        <div className="flex flex-col items-start gap-2 sm:max-w-md sm:items-end sm:text-right">
+            <div className="flex w-full flex-wrap justify-end gap-2">
+                <button
+                    type="button"
+                    onClick={() => prepare("download")}
+                    disabled={Boolean(busy || invalidTime)}
+                    className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[var(--c-maroon)] shadow-sm transition hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60 sm:w-auto">
+                    <FaDownload aria-hidden="true" />
+                    {busy === "download"
+                        ? "Preparing JSON…"
+                        : "Download Kundli JSON"}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => prepare("chat")}
+                    disabled={Boolean(busy || invalidTime)}
+                    aria-haspopup="dialog"
+                    className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#ffdbac] px-4 py-2.5 text-sm font-bold text-[var(--c-maroon)] transition hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60 sm:w-auto">
+                    <SiOpenai size={18} aria-hidden="true" />
+                    {busy === "chat" ? "Preparing…" : "Share with ChatGPT"}
+                </button>
+            </div>
+            {share && (
+                <KundliShare
+                    report={share}
+                    close={() => setShare(undefined)}
+                    download={() => saveJson("kundli.json", share)}
+                />
+            )}
             <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-white">
                 <input
                     type="checkbox"
                     checked={includeExtras}
-                    disabled={busy}
+                    disabled={Boolean(busy)}
                     onChange={event => {
                         setError("");
                         setIncludeExtras(event.target.checked);
@@ -108,7 +132,7 @@ export default function KundliDownload({
                     role="alert"
                     className="text-sm font-semibold text-amber-100">
                     {invalidTime
-                        ? "Enter a valid date and time in Transits to download."
+                        ? "Enter a valid date and time in Transits to continue."
                         : error}
                 </p>
             )}

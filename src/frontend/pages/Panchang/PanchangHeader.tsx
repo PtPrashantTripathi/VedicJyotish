@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
     FaCalendarAlt,
     FaChevronLeft,
@@ -110,7 +110,14 @@ function CityPicker() {
     );
 }
 
-export default function PanchangHeader({ date }: { date: DateTime }) {
+export default function PanchangHeader({
+    date,
+    monthPicker,
+}: {
+    date: DateTime;
+    monthPicker?: ReactNode;
+}) {
+    const monthly = Boolean(monthPicker);
     const { t, isHindi } = useLang();
     const { updateSearchParams, searchParams } = useSessionContext();
     function select(day: DateTime) {
@@ -124,28 +131,53 @@ export default function PanchangHeader({ date }: { date: DateTime }) {
         }
     }
     const choose = isHindi ? "तारीख चुनें" : "Choose date";
+    const step = monthly ? { months: 1 } : { days: 1 };
+    const previous = monthly
+        ? isHindi
+            ? "पिछला महीना"
+            : "Previous month"
+        : isHindi
+          ? "पिछला दिन"
+          : "Previous day";
+    const next = monthly
+        ? isHindi
+            ? "अगला महीना"
+            : "Next month"
+        : isHindi
+          ? "अगला दिन"
+          : "Next day";
     return (
         <header className="pan-hero">
-            <Riverfront />
+            <Riverfront night={monthly} />
             <div className="pan-heading">
                 <h1>
-                    <FaSun aria-hidden="true" />
-                    {t("dailyPanchang")}
+                    {monthly ? (
+                        <FaCalendarAlt aria-hidden="true" />
+                    ) : (
+                        <FaSun aria-hidden="true" />
+                    )}
+                    {t(monthly ? "monthlyPanchang" : "dailyPanchang")}
                     <span />
-                    {isHindi ? "Daily Panchang" : "दैनिक पंचांग"}
+                    {monthly
+                        ? isHindi
+                            ? "Monthly Panchang"
+                            : "मासिक पंचांग"
+                        : isHindi
+                          ? "Daily Panchang"
+                          : "दैनिक पंचांग"}
                 </h1>
                 <p className="pan-date" aria-live="polite">
                     {date
                         .setLocale(isHindi ? "hi-IN" : "en-IN")
-                        .toFormat("cccc, d LLLL yyyy")}
+                        .toFormat(monthly ? "LLLL yyyy" : "cccc, d LLLL yyyy")}
                 </p>
                 <CityPicker />
                 <div className="pan-controls">
                     <div>
                         <button
                             type="button"
-                            aria-label={isHindi ? "पिछला दिन" : "Previous day"}
-                            onClick={() => select(date.minus({ days: 1 }))}>
+                            aria-label={previous}
+                            onClick={() => select(date.minus(step))}>
                             <FaChevronLeft />
                         </button>
                         <button
@@ -159,29 +191,31 @@ export default function PanchangHeader({ date }: { date: DateTime }) {
                         </button>
                         <button
                             type="button"
-                            aria-label={isHindi ? "अगला दिन" : "Next day"}
-                            onClick={() => select(date.plus({ days: 1 }))}>
+                            aria-label={next}
+                            onClick={() => select(date.plus(step))}>
                             <FaChevronRight />
                         </button>
                     </div>
-                    <label>
-                        <FaCalendarAlt aria-hidden="true" />
-                        {choose}
-                        <input
-                            aria-label={choose}
-                            type="date"
-                            min="1000-01-01"
-                            max="9999-12-31"
-                            value={searchParams.date}
-                            onChange={e =>
-                                select(
-                                    DateTime.fromISO(e.target.value, {
-                                        zone: searchParams.tznm,
-                                    })
-                                )
-                            }
-                        />
-                    </label>
+                    {monthPicker ?? (
+                        <label>
+                            <FaCalendarAlt aria-hidden="true" />
+                            {choose}
+                            <input
+                                aria-label={choose}
+                                type="date"
+                                min="1000-01-01"
+                                max="9999-12-31"
+                                value={searchParams.date}
+                                onChange={e =>
+                                    select(
+                                        DateTime.fromISO(e.target.value, {
+                                            zone: searchParams.tznm,
+                                        })
+                                    )
+                                }
+                            />
+                        </label>
+                    )}
                 </div>
             </div>
         </header>

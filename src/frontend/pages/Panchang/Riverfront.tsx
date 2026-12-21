@@ -1,5 +1,5 @@
-/** Sunrise over a stepped riverfront. The sky fades into the page banner. */
-export default function Riverfront() {
+/** The daily and monthly views share the same riverfront at dawn and at night. */
+export default function Riverfront({ night = false }: { night?: boolean }) {
     return (
         <svg
             className="pan-sky"
@@ -14,15 +14,27 @@ export default function Riverfront() {
                     cy="77%"
                     r="58%"
                     gradientTransform="translate(0 -1.08) scale(1 2.4)">
-                    <stop stopColor="#ffdc8c" />
-                    <stop offset=".23" stopColor="#fb9966" />
-                    <stop offset=".54" stopColor="#ac586b" />
-                    <stop offset=".81" stopColor="#503657" />
+                    <stop stopColor={night ? "#ffbf91" : "#ffdc8c"} />
+                    <stop
+                        offset=".23"
+                        stopColor={night ? "#b38096" : "#fb9966"}
+                    />
+                    <stop
+                        offset=".54"
+                        stopColor={night ? "#605686" : "#ac586b"}
+                    />
+                    <stop
+                        offset=".81"
+                        stopColor={night ? "#333662" : "#503657"}
+                    />
                     <stop offset="1" stopColor="#242344" />
                 </radialGradient>
                 <linearGradient id="pan-water" x2="0" y2="1">
-                    <stop stopColor="#fcb47a" />
-                    <stop offset="1" stopColor="#81506a" />
+                    <stop stopColor={night ? "#ab91a9" : "#fcb47a"} />
+                    <stop
+                        offset="1"
+                        stopColor={night ? "#393c6b" : "#81506a"}
+                    />
                 </linearGradient>
                 <g id="pan-shrine">
                     <path d="M-23 0v-29h-3v-5h4v-5h3q2-20 14-40h10q12 20 14 40h3v5h4v5h-3V0Z" />
@@ -64,37 +76,100 @@ export default function Riverfront() {
                 />
             </defs>
             <path fill="url(#pan-dawn)" d="M0 0h820v240H0z" />
-            <g transform="translate(475 115)">
-                <g fill="none" stroke="#ffe2a5" strokeWidth=".7" opacity=".52">
-                    <circle r="65" />
-                    <circle r="84" />
-                    <circle r="106" strokeDasharray="1 5" />
-                    {Array.from({ length: 60 }, (_, i) => (
-                        <path
+            {night ? (
+                <g fill="#ffedca">
+                    {Array.from({ length: 92 }, (_, i) => (
+                        <circle
                             key={i}
-                            transform={`rotate(${i * 6})`}
-                            d={i % 5 === 0 ? "M0-59V-100" : "M0-68V-79"}
+                            cx={165 + ((i * 137) % 650)}
+                            cy={5 + ((i * i * 13 + i * 37) % 128)}
+                            r={i % 6 === 0 ? 1.45 : 0.85}
+                            opacity={0.4 + (i % 4) * 0.16}
                         />
                     ))}
+                    <g transform="translate(475 87)">
+                        <g stroke="#ffedca" fill="none" opacity=".6">
+                            <circle r="57" strokeWidth=".6" />
+                            <circle
+                                r="64"
+                                strokeDasharray="1 5"
+                                strokeWidth="1.8"
+                            />
+                        </g>
+                        <circle r="49" opacity=".14" />
+                        <circle r="43" />
+                        <path
+                            fill="#eac597"
+                            opacity=".45"
+                            d="M-35-12q7-21 22-20l7 8 13-3 9 10-14 9-6-5-15 10-9-8ZM5 22l9-7 8 5 9-1-9 10-13 4Z"
+                        />
+                        <circle cx="-14" cy="14" r="7" fill="#f8dbb2" />
+                        <circle cx="24" cy="3" r="5" fill="#f8dbb2" />
+                        {[-1, 1].map(side => (
+                            <g
+                                key={side}
+                                transform={`translate(0 -26) scale(${side} 1)`}>
+                                <path
+                                    d="M74-2Q174 2 265-47"
+                                    stroke="#ffedca"
+                                    strokeDasharray="1 5"
+                                    opacity=".75"
+                                    fill="none"
+                                />
+                                <path d="M97-16a15 15 0 1 1 0 30q-18-15 0-30M144-24a13 13 0 0 1 0 26ZM190-34a11 11 0 0 1 0 22q12-11 0-22" />
+                                <path d="m78-38 2 6 5 2-5 2-2 6-2-6-5-2 5-2zm56 55 1 5 4 1-4 1-1 5-1-5-4-1 4-1z" />
+                            </g>
+                        ))}
+                    </g>
                 </g>
-                <circle r="52" fill="#fff1b6" />
-            </g>
-            <g fill="#ffcb88" opacity=".45">
-                <path d="M288 89q42-1 76-6l99 6zm151 45 106-6 64 6zm85-79 85-6 88 6zm-143 99 77-5 89 5z" />
-                <circle cx="288" cy="38" r="1.7" />
-                <circle cx="624" cy="29" r="2" />
-                <circle cx="412" cy="22" r="1.2" />
-            </g>
-            <use href="#pan-bird" transform="translate(368 59)" />
-            <use href="#pan-bird" transform="translate(344 45) scale(.65)" />
-            <use href="#pan-bird" transform="translate(387 40) scale(.55)" />
-            <use href="#pan-bird" transform="translate(552 88) scale(.7)" />
+            ) : (
+                <>
+                    <g transform="translate(475 115)">
+                        <g
+                            fill="none"
+                            stroke="#ffe2a5"
+                            strokeWidth=".7"
+                            opacity=".52">
+                            <circle r="65" />
+                            <circle r="84" />
+                            <circle r="106" strokeDasharray="1 5" />
+                            {Array.from({ length: 60 }, (_, i) => (
+                                <path
+                                    key={i}
+                                    transform={`rotate(${i * 6})`}
+                                    d={i % 5 === 0 ? "M0-59V-100" : "M0-68V-79"}
+                                />
+                            ))}
+                        </g>
+                        <circle r="52" fill="#fff1b6" />
+                    </g>
+                    <g fill="#ffcb88" opacity=".45">
+                        <path d="M288 89q42-1 76-6l99 6zm151 45 106-6 64 6zm85-79 85-6 88 6zm-143 99 77-5 89 5z" />
+                        <circle cx="288" cy="38" r="1.7" />
+                        <circle cx="624" cy="29" r="2" />
+                        <circle cx="412" cy="22" r="1.2" />
+                    </g>
+                    <use href="#pan-bird" transform="translate(368 59)" />
+                    <use
+                        href="#pan-bird"
+                        transform="translate(344 45) scale(.65)"
+                    />
+                    <use
+                        href="#pan-bird"
+                        transform="translate(387 40) scale(.55)"
+                    />
+                    <use
+                        href="#pan-bird"
+                        transform="translate(552 88) scale(.7)"
+                    />
+                </>
+            )}
             <path
-                fill="#ad5d68"
+                fill={night ? "#65557f" : "#ad5d68"}
                 d="M140 145q105-39 181-21t146 41q85-9 140-49t213 2v79H140Z"
             />
             <path
-                fill="#69405b"
+                fill={night ? "#403b66" : "#69405b"}
                 d="M0 139 85 116q81-40 169 3t133 38 96 19q68-34 113-20t224-32v86H0Z"
             />
             <path fill="url(#pan-water)" d="M160 184h660v56H160z" />
@@ -106,7 +181,9 @@ export default function Riverfront() {
                 d="M441 188h74m-62 4h43m-73 5h68m9 0h12m-68 7h74m-57 5h23m-92 8h28m20 0h48m6 0h34m-87 8h75m-108 8h75"
                 opacity=".85"
             />
-            <g fill="#56324d" color="#56324d">
+            <g
+                fill={night ? "#302c56" : "#56324d"}
+                color={night ? "#302c56" : "#56324d"}>
                 <use
                     href="#pan-shrine"
                     transform="translate(594 182) scale(.52)"
@@ -125,7 +202,9 @@ export default function Riverfront() {
                 />
                 <path d="M330 173h58v8h37v5H219v-39h111ZM543 184v-7h67v-19h103v-19h107v45z" />
             </g>
-            <g fill="#30233f" color="#30233f">
+            <g
+                fill={night ? "#1b1c3d" : "#30233f"}
+                color={night ? "#1b1c3d" : "#30233f"}>
                 <use
                     href="#pan-shrine"
                     transform="translate(701 152) scale(1.26)"

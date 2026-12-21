@@ -130,5 +130,5 @@ node_modules/
 .pnpm-store/
 
 # pnpm virtual store (if configured locally)
-.pnpm/
-
+.pnpm
+.client

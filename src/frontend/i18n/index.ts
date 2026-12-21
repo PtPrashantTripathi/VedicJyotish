@@ -6,7 +6,7 @@ const T = {
     // ----- Navigation -----
     home: { en: "Home", hi: "मुख्य" },
     dailyPanchang: { en: "Daily Panchang", hi: "दैनिक पंचांग" },
-    monthlyCalendar: { en: "Monthly Calendar", hi: "मासिक कैलेंडर" },
+    monthlyPanchang: { en: "Monthly Panchang", hi: "मासिक पंचांग" },
     generateKundli: { en: "Generate Kundli", hi: "कुंडली बनाएं" },
     kundliMatching: { en: "Kundli Matching", hi: "कुंडली मिलान" },
     settings: { en: "Settings", hi: "सेटिंग्स" },
