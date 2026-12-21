@@ -1,5 +1,6 @@
 # Project-specific folders/files
 public/database
+src/backend/modules/
 *.se1
 *.webmanifest
 *.ico

@@ -13,8 +13,8 @@
 
 // gcc -O0 -Wno-deprecated-declarations  -fsanitize=address -g tools/test/monthly_hindi_panchang.c src/services/swisseph-wasm/lib/*.c -o main && ./main
 
-import { toFixedLengthArray } from "src/backend/modules/fixed-len-array";
-import SwissEPH from "src/backend/modules/sweph-wasm";
+import { toFixedLengthArray } from "src/backend/modules/fixed-len-array/src/index";
+import SwissEPH from "src/backend/modules/sweph-wasm/src/index";
 
 // Configuration
 // Location: Mandla, Madhya Pradesh, India
@@ -158,7 +158,7 @@ interface DailyPanchang {
     sunset_time: string;
 }
 
-globalThis.swe = await SwissEPH.init("./assets/swisseph.wasm");
+globalThis.swe = await SwissEPH.init();
 // Path to Swiss Ephemeris data files.
 await swe.swe_set_ephe_path("assets/ephe", [
     "seas_18.se1",

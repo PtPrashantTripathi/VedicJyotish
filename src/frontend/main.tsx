@@ -2,9 +2,9 @@ import pako from "pako";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "src/frontend/app";
-import SwissEPH from "src/backend/modules/sweph-wasm";
+import SwissEPH from "src/backend/modules/sweph-wasm/src/index";
 
-globalThis.swe = await SwissEPH.init("./assets/swisseph.wasm");
+globalThis.swe = await SwissEPH.init();
 // Path to Swiss Ephemeris data files.
 await swe.swe_set_ephe_path("./assets/ephe", [
     "seas_18.se1",

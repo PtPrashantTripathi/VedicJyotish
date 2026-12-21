@@ -78,6 +78,16 @@ Per license requirements:
 - The names of the authors or Astrodienst may not be used to promote this
   project.
 
+## Local development
+
+After cloning, initialize the JavaScript submodules and start the app.
+
+```sh
+git submodule update --init --recursive
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
 ## 🍰 Contributing
 
 Please contribute using

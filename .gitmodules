@@ -1,0 +1,9 @@
+[submodule "sweph-wasm"]
+	path = src/backend/modules/sweph-wasm
+	url = git@github.com:PtPrashantTripathi/sweph-wasm.git
+[submodule "wasp-lib"]
+	path = src/backend/modules/wasp-lib
+	url = git@github.com:PtPrashantTripathi/wasp-lib.git
+[submodule "fixed-len-array"]
+	path = src/backend/modules/fixed-len-array
+	url = git@github.com:PtPrashantTripathi/fixed-len-array.git

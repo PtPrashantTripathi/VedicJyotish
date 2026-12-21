@@ -2,7 +2,7 @@
 /// <reference types="vite/client" />
 /// <reference types="vite-plugin-svgr/client" />
 
-import type SwissEPH from "src/backend/modules/sweph-wasm";
+import type SwissEPH from "src/backend/modules/sweph-wasm/src/index";
 
 declare global {
     var swe: SwissEPH;

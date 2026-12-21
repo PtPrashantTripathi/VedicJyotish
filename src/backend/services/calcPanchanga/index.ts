@@ -10,7 +10,7 @@
  * 4. Yoga (Luni-Solar combination)
  * 5. Karana (Half of a Tithi)
  */
-import { toFixedLengthArray } from "src/backend/modules/fixed-len-array";
+import { toFixedLengthArray } from "src/backend/modules/fixed-len-array/src/index";
 import type { DateTime } from "luxon";
 import { calculateKalavelas } from "src/backend/services/calcKalavelas";
 import { calcSamvatsara } from "src/backend/services/calcPanchanga/calc_samvatsara";

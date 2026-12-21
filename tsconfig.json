@@ -2,6 +2,12 @@
     "compilerOptions": {
         "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
         "paths": {
+            "fixed-len-array": ["./src/backend/modules/fixed-len-array/src/index.ts"],
+            "wasp-lib": ["./src/backend/modules/wasp-lib/src/index.ts"],
+            "src/utils/ephe_file_metadata": ["./src/backend/modules/sweph-wasm/src/utils/ephe_file_metadata.ts"],
+            "src/utils/get_base_url_path": ["./src/backend/modules/sweph-wasm/src/utils/get_base_url_path.ts"],
+            "src/utils/swe_error": ["./src/backend/modules/sweph-wasm/src/utils/swe_error.ts"],
+            "src/wasm/swisseph": ["./src/backend/modules/sweph-wasm/src/wasm/swisseph"],
             "src/*": ["./src/*"]
         },
         "target": "ESNext",
@@ -39,5 +45,5 @@
         "minify": true
     },
     "include": ["src"],
-    "exclude": ["node_modules", "vite.config.ts"]
+    "exclude": ["node_modules", "vite.config.ts", "src/backend/modules"]
 }
