@@ -1,29 +1,49 @@
+import KundliVargaPanel from "src/frontend/components/kundli/KundliVargaPanel";
+import KundliTransitPanel from "src/frontend/components/kundli/KundliTransitPanel";
+import KundliStrengthPanel from "src/frontend/components/kundli/KundliStrengthPanel";
+import KundliHousesPanel from "src/frontend/components/kundli/KundliHousesPanel";
+import KundliBirthSummary from "src/frontend/components/kundli/KundliBirthSummary";
+import KundliAdvancedPanel from "src/frontend/components/kundli/KundliAdvancedPanel";
 import { DateTime } from "luxon";
 import type { ReactNode } from "react";
-import { useState } from "react";
-import { FaChartBar, FaHourglassHalf,FaStar, FaTable } from "react-icons/fa";
+import { useMemo, useState } from "react";
+import {
+    FaChartBar,
+    FaHourglassHalf,
+    FaStar,
+    FaTable,
+    FaGlobeAsia,
+    FaTh,
+    FaCompass,
+    FaLayerGroup,
+} from "react-icons/fa";
 import ChartInfoTable from "src/frontend/components/ChartInfoTable";
 import KundliChartSVG from "src/frontend/components/KundliChartSVG";
 import KundliYogPhala from "src/frontend/components/KundliYogPhala";
 import ToolLink from "src/frontend/components/ToolLink";
 import VimsottariDasa from "src/frontend/components/VimsottariDasa";
 import { useSessionContext } from "src/frontend/contexts/SessionContext";
-import { Kundli } from "src/backend/services/Kundli";
+import { Kundli, type LunarNode } from "src/backend/services/Kundli";
 import { DMS } from "src/backend/services/utils";
 import { fmtDate, fmtTime } from "src/frontend/utils/formatDate";
 
 export default function KundliResult() {
     const session = useSessionContext();
 
-    const kundliData = Kundli(
-        DateTime.fromISO(
-            `${session.searchParams.date}T${session.searchParams.time}`,
-            {
-                zone: session.searchParams.tznm,
-            }
-        ) as DateTime<true>,
-        session.searchParams.lon,
-        session.searchParams.lat
+    const [node, setNode] = useState<LunarNode>("true");
+    const { date, time, tznm, lon, lat } = session.searchParams;
+    const kundliData = useMemo(
+        () =>
+            Kundli(
+                DateTime.fromISO(`${date}T${time}`, {
+                    zone: tznm,
+                }) as DateTime<true>,
+                lon,
+                lat,
+                0,
+                node
+            ),
+        [date, time, tznm, lon, lat, node]
     );
 
     const primaryFacts = [
@@ -57,58 +77,25 @@ export default function KundliResult() {
         },
         {
             label: "जूलियन दिनांक",
-            value: kundliData.panchanga.tjd_ut.toFixed(4),
+            value: kundliData.julianDay.toFixed(4),
         },
     ];
 
-    const charts = [
-        {
-            title: "Ascendant Chart",
-            chartData: Object.values(kundliData.planets).map(planet => ({
-                planet_name: planet.name.english,
-                degree: planet.rasi.degree,
-                rasi_num: planet.rasi.rasi_num,
-            })),
-        },
-        {
-            title: "Hora Chart",
-            chartData: Object.values(kundliData.planets).map(planet => ({
-                planet_name: planet.name.english,
-                degree: planet.divisional.hora.degree,
-                rasi_num: planet.divisional.hora.rasi_num,
-            })),
-        },
-        {
-            title: "Shashthamsa Chart",
-            chartData: Object.values(kundliData.planets).map(planet => ({
-                planet_name: planet.name.english,
-                degree: planet.divisional.shashtamsa.degree,
-                rasi_num: planet.divisional.shashtamsa.rasi_num,
-            })),
-        },
-        {
-            title: "Ashthamsa Chart",
-            chartData: Object.values(kundliData.planets).map(planet => ({
-                planet_name: planet.name.english,
-                degree: planet.divisional.ashtamsa.degree,
-                rasi_num: planet.divisional.ashtamsa.rasi_num,
-            })),
-        },
-        {
-            title: "Navamsa Chart",
-            chartData: Object.values(kundliData.planets).map(planet => ({
-                planet_name: planet.name.english,
-                degree: planet.divisional.navamsa.degree,
-                rasi_num: planet.divisional.navamsa.rasi_num,
-            })),
-        },
-    ];
+    const chartData = Object.values(kundliData.planets).map(planet => ({
+        planet_name: planet.name.english,
+        degree: planet.rasi.degree,
+        rasi_num: planet.rasi.rasi_num,
+    }));
 
     const tabs: Record<string, { label: string; icon: ReactNode }> = {
         overview: { label: "Overview", icon: <FaTable /> },
         charts: { label: "Divisional Charts", icon: <FaChartBar /> },
+        houses: { label: "Houses", icon: <FaTh /> },
         yoga: { label: "Yoga Analysis", icon: <FaStar /> },
         dasa: { label: "Dasa Analysis", icon: <FaHourglassHalf /> },
+        transit: { label: "Transits", icon: <FaGlobeAsia /> },
+        strength: { label: "Strength", icon: <FaLayerGroup /> },
+        advanced: { label: "Advanced", icon: <FaCompass /> },
     };
 
     const [selectedTab, setSelectedTab] =
@@ -226,6 +213,7 @@ export default function KundliResult() {
                     {Object.entries(tabs).map(([id, tab]) => (
                         <button
                             key={id}
+                            aria-pressed={selectedTab === id}
                             onClick={() =>
                                 setSelectedTab(id as keyof typeof tabs)
                             }
@@ -254,6 +242,30 @@ export default function KundliResult() {
                 {/* ── Tab Content ── */}
                 {selectedTab === "overview" && (
                     <div className="space-y-4">
+                        <KundliBirthSummary
+                            data={kundliData}
+                            openDasha={() => setSelectedTab("dasa")}
+                        />
+                        <details className="kundli-report-panel">
+                            <summary className="cursor-pointer font-semibold">
+                                Calculation settings
+                            </summary>
+                            <p className="mt-2 text-sm text-[var(--c-text-m)]">
+                                Swiss Ephemeris · Lahiri sidereal zodiac ·
+                                Whole-sign natal houses
+                            </p>
+                            <label className="kundli-report-control">
+                                Rahu and Ketu
+                                <select
+                                    value={node}
+                                    onChange={event =>
+                                        setNode(event.target.value as LunarNode)
+                                    }>
+                                    <option value="true">True Node</option>
+                                    <option value="mean">Mean Node</option>
+                                </select>
+                            </label>
+                        </details>
                         {/* Primary Facts Grid */}
                         <section className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                             {primaryFacts.map(item => (
@@ -307,7 +319,7 @@ export default function KundliResult() {
                                     border: "1px solid var(--c-border)",
                                 }}>
                                 <KundliChartSVG
-                                    chartData={charts[0].chartData}
+                                    chartData={chartData}
                                     chartSetting={{ width: 300, height: 300 }}
                                 />
                             </div>
@@ -336,63 +348,29 @@ export default function KundliResult() {
                                     Graha
                                 </span>
                             </div>
-                            <div
-                                className="overflow-x-auto rounded-xl"
-                                style={{ border: "1px solid var(--c-border)" }}>
-                                <ChartInfoTable
-                                    grahaData={kundliData.planets}
-                                />
-                            </div>
+                            <ChartInfoTable grahaData={kundliData.planets} />
                         </section>
                     </div>
                 )}
 
                 {selectedTab === "charts" && (
-                    <div className="space-y-4">
-                        <section
-                            className="rounded-2xl p-4"
-                            style={{
-                                background: "var(--c-surface)",
-                                border: "1px solid var(--c-border)",
-                            }}>
-                            <h2
-                                className="mb-4 text-base font-bold"
-                                style={{ color: "var(--c-maroon)" }}>
-                                विभागीय चार्ट — Divisional Charts
-                            </h2>
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                                {charts.map(chart => (
-                                    <article
-                                        key={chart.title}
-                                        className="rounded-xl p-3"
-                                        style={{
-                                            background: "var(--c-warm)",
-                                            border: "1px solid var(--c-border)",
-                                        }}>
-                                        <h3
-                                            className="mb-2 text-sm font-bold"
-                                            style={{ color: "var(--c-text)" }}>
-                                            {chart.title}
-                                        </h3>
-                                        <div
-                                            className="flex justify-center rounded-lg p-2"
-                                            style={{
-                                                background: "var(--c-surface)",
-                                                border: "1px solid var(--c-border)",
-                                            }}>
-                                            <KundliChartSVG
-                                                chartData={chart.chartData}
-                                                chartSetting={{
-                                                    width: 260,
-                                                    height: 260,
-                                                }}
-                                            />
-                                        </div>
-                                    </article>
-                                ))}
-                            </div>
-                        </section>
-                    </div>
+                    <KundliVargaPanel data={kundliData} />
+                )}
+                {selectedTab === "houses" && (
+                    <KundliHousesPanel
+                        data={kundliData}
+                        latitude={lat}
+                        longitude={lon}
+                    />
+                )}
+                {selectedTab === "transit" && (
+                    <KundliTransitPanel data={kundliData} />
+                )}
+                {selectedTab === "strength" && (
+                    <KundliStrengthPanel data={kundliData} />
+                )}
+                {selectedTab === "advanced" && (
+                    <KundliAdvancedPanel data={kundliData} />
                 )}
 
                 {selectedTab === "yoga" && (

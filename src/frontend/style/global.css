@@ -809,3 +809,57 @@
 .kundli-result-banner {
     border-radius: 0;
 }
+
+.kundli-report-panel {
+    min-width: 0;
+    border: 1px solid var(--c-border);
+    border-radius: 16px;
+    background: var(--c-surface);
+    padding: clamp(12px, 2.25vw, 24px);
+}
+
+.kundli-report-panel h2 {
+    color: var(--c-maroon);
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    font-weight: 800;
+}
+
+/* Keep the graha or house visible when a score table scrolls sideways. */
+#phaladesh-page .kundli-bala table {
+    overflow: visible;
+    white-space: nowrap;
+}
+
+.kundli-bala th:first-child {
+    position: sticky;
+    left: 0;
+    box-shadow: 1px 0 var(--c-border);
+}
+
+.kundli-bala tbody th {
+    background: var(--c-surface);
+}
+
+.kundli-bala tbody tr:nth-child(even) th {
+    background: var(--c-warm);
+}
+
+.kundli-report-control {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 10px 0;
+    color: var(--c-text-2);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.kundli-report-control :is(select, input) {
+    max-width: 100%;
+    border: 1px solid var(--c-border-s);
+    border-radius: 8px;
+    padding: 8px 11px;
+    color: var(--c-text);
+    background: var(--c-surface);
+}

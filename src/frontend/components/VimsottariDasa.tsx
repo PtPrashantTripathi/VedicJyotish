@@ -9,7 +9,11 @@ import {
 } from "src/backend/services/calcVimsottariDasa";
 import type { NavagrahaEn } from "src/backend/services/constants/Planet";
 import type { KundliData } from "src/backend/services/Kundli";
-import { fmtDate, fmtDateRange, fmtDuration } from "src/frontend/utils/formatDate";
+import {
+    fmtDate,
+    fmtDateRange,
+    fmtDuration,
+} from "src/frontend/utils/formatDate";
 
 // ── Planet display metadata ───────────────────────────────────────────────────
 
@@ -52,11 +56,11 @@ const PLANET_COLOR: Record<NavagrahaEn, string> = {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function isCurrent(d: Dasha, now: DateTime): boolean {
-    return d.StartDate <= now && now <= d.EndDate;
+    return d.StartDate <= now && now < d.EndDate;
 }
 
 function isPast(d: Dasha, now: DateTime): boolean {
-    return d.EndDate < now;
+    return d.EndDate <= now;
 }
 
 function getProgress(d: Dasha, now: DateTime): number {
@@ -121,7 +125,8 @@ function DashaPhalCard({ phal }: { phal: DashaPhal }) {
                     <summary
                         className="cursor-pointer px-3 py-2 text-[10px] font-semibold tracking-wider uppercase select-none"
                         style={{ color: "var(--c-primary)" }}>
-                        <FaBookOpen className="inline-block h-3 w-3 mr-1 align-middle" /> {book} — फल
+                        <FaBookOpen className="mr-1 inline-block h-3 w-3 align-middle" />{" "}
+                        {book} — फल
                     </summary>
                     <p
                         className="px-3 pt-1 pb-3 text-xs leading-relaxed"
@@ -576,15 +581,15 @@ export default function VimsottariDasa({
     const dasaData = useMemo(
         () =>
             calcVimsottariDasa(
-                kundliData.panchanga.tjd_ut,
+                kundliData.julianDay,
                 kundliData.planets.Moon.nakshatra,
-                kundliData.panchanga.datetime
+                kundliData.datetime
             ),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [
-            kundliData.panchanga.tjd_ut,
+            kundliData.julianDay,
             kundliData.planets.Moon.nakshatra,
-            kundliData.panchanga.datetime,
+            kundliData.datetime,
             phalLoaded,
         ]
     );

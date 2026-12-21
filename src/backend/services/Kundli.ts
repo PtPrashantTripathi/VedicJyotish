@@ -1,15 +1,34 @@
 // Import utility functions
 import type { DateTime } from "luxon";
 import { getPanchanga } from "src/backend/services/calcPanchanga";
+import { calcRiseSet } from "src/backend/services/calcRiseSet";
 import { Planet, type PlanetEn } from "src/backend/services/constants/Planet";
-import { MOD360 } from "src/backend/services/utils";
+
+export type LunarNode = "true" | "mean";
+
+export function getKundliPlanetIds(node: LunarNode = "true") {
+    return new Map<PlanetEn, number>([
+        ["Sun", swe.SE_SUN],
+        ["Moon", swe.SE_MOON],
+        ["Mercury", swe.SE_MERCURY],
+        ["Venus", swe.SE_VENUS],
+        ["Mars", swe.SE_MARS],
+        ["Jupiter", swe.SE_JUPITER],
+        ["Saturn", swe.SE_SATURN],
+        ["Uranus", swe.SE_URANUS],
+        ["Neptune", swe.SE_NEPTUNE],
+        ["Pluto", swe.SE_PLUTO],
+        ["Rahu", node === "mean" ? swe.SE_MEAN_NODE : swe.SE_TRUE_NODE],
+    ]);
+}
 
 // getPlanetaryPosition
 export function Kundli(
     datetime: DateTime<true>,
-    longitude: number, // north positive
-    latitude: number, // east positive
-    altitude: number = 0 // height above sea level in meters
+    longitude: number, // east positive
+    latitude: number, // north positive
+    altitude: number = 0,
+    node: LunarNode = "true"
 ) {
     // todo : we neet to use tjd_et (Julian Day in Ephemeris Time or Terrestrial Time):
 
@@ -48,20 +67,7 @@ export function Kundli(
     planets.Ascendant = new Planet("Ascendant", [ascmc[0]]);
 
     // Planets
-    const PLANET_IDS: Map<PlanetEn, number> = new Map([
-        ["Sun", swe.SE_SUN],
-        ["Moon", swe.SE_MOON],
-        ["Mercury", swe.SE_MERCURY],
-        ["Venus", swe.SE_VENUS],
-        ["Mars", swe.SE_MARS],
-        ["Jupiter", swe.SE_JUPITER],
-        ["Saturn", swe.SE_SATURN],
-        ["Uranus", swe.SE_URANUS],
-        ["Neptune", swe.SE_NEPTUNE],
-        ["Pluto", swe.SE_PLUTO],
-        ["Rahu", swe.SE_TRUE_NODE],
-    ]);
-    for (const [planetName, planetId] of PLANET_IDS) {
+    for (const [planetName, planetId] of getKundliPlanetIds(node)) {
         const vCoords = swe.swe_calc_ut(tjd_ut, planetId, IFLAGS);
         const hCoords = swe.swe_azalt(
             tjd_ut,
@@ -132,21 +138,40 @@ export function Kundli(
         planets.Ascendant.rasi.rasi_num
     );
 
-    const panchanga = getPanchanga(
-        datetime.minus({
-            days: planets.Ascendant.degree - planets.Sun.degree < 0 ? 1 : 0,
-        }) as DateTime<true>,
-        longitude,
-        latitude
-    );
+    const midnight = datetime.startOf("day").toUTC();
+    const midnightJulianDay = swe.swe_utc_to_jd(
+        midnight.year,
+        midnight.month,
+        midnight.day,
+        midnight.hour,
+        midnight.minute,
+        midnight.second,
+        swe.SE_GREG_CAL
+    )[1];
+    const location: [number, number, number] = [longitude, latitude, altitude];
+    const civilDaySun = calcRiseSet(midnightJulianDay, swe.SE_SUN, location);
+    const beforeSunrise = tjd_ut < civilDaySun.rise_jd;
+    const solarDay = beforeSunrise
+        ? calcRiseSet(midnightJulianDay - 1, swe.SE_SUN, location)
+        : civilDaySun;
+    const nextSunrise = beforeSunrise
+        ? civilDaySun.rise_jd
+        : calcRiseSet(solarDay.set_jd, swe.SE_SUN, location).rise_jd;
+    const solarDate = datetime.minus({ days: Number(beforeSunrise) });
+    const panchanga = getPanchanga(solarDate, longitude, latitude);
 
     Object.entries(panchanga.kalavelas.day_kalavelas).forEach(
         ([name, timespan]) => {
             planets[name] = new Planet(
                 name,
                 [
-                    swe.swe_houses(timespan.start, latitude, longitude, "P")
-                        .ascmc[0],
+                    swe.swe_houses_ex(
+                        timespan.start,
+                        swe.SEFLG_SIDEREAL,
+                        latitude,
+                        longitude,
+                        "P"
+                    ).ascmc[0],
                 ],
                 [],
                 planets.Ascendant.rasi.rasi_num
@@ -156,9 +181,16 @@ export function Kundli(
 
     return {
         panchanga,
+        julianDay: tjd_ut,
+        angles: ascmc,
+        node,
+        solarDate,
+        precedingSunrise: solarDay.rise_jd,
+        solarDaySunset: solarDay.set_jd,
+        nextSunrise,
         datetime,
         planets,
-        daybirth: MOD360(planets.Ascendant.degree - planets.Sun.degree) < 180,
+        daybirth: tjd_ut < solarDay.set_jd,
     };
 }
 
