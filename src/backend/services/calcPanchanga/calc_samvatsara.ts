@@ -1,22 +1,17 @@
+import type { DateTime } from "luxon";
 import { getSamvatsara } from "src/backend/services/constants/Samvatsara";
 
-// Samvatsara
-export function calcSamvatsara(tjd_ut: number, masa_num: number) {
-    const ahargana = tjd_ut - 588465.5;
-    const sidereal_year = 365.25636;
-    let kali = Math.ceil((ahargana + (4 - masa_num) * 30) / sidereal_year);
-    if (kali >= 4009) {
-        kali = kali - 14;
-    }
-    const saka_samvat = kali - 3179;
-    const vikrama_samvat = saka_samvat + 135;
-    const samvatsara_num =
-        (kali + 27 + Math.floor((kali * 211 - 108) / 18000)) % 60;
-
+// Chaitra-based years. Before the spring new moon, the late lunar months
+// still belong to the year that began in the previous Gregorian year.
+export function calcSamvatsara(day: DateTime, masa: number) {
+    const year = day.year - Number(day.month <= 5 && masa >= 9);
+    const saka = year - 78;
+    // Southern 60-year cycle, starting with Prabhava in 1987.
+    const cycle = ((((year - 1987) % 60) + 60) % 60) + 1;
     return {
-        kali,
-        saka_samvat,
-        vikrama_samvat,
-        ...getSamvatsara(samvatsara_num),
+        kali: saka + 3179,
+        saka_samvat: saka,
+        vikrama_samvat: year + 57,
+        ...getSamvatsara(cycle),
     };
 }

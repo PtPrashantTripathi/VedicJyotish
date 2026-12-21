@@ -1,11 +1,11 @@
-import ToolPageBanner from "src/frontend/components/ToolPageBanner";
 import { DateTime } from "luxon";
 import { useMemo, useState } from "react";
 import { FaArrowLeft, FaArrowRight, FaSun } from "react-icons/fa";
+import { getPanchanga } from "src/backend/services/calcPanchanga";
 import Loader from "src/frontend/components/Loader";
+import ToolPageBanner from "src/frontend/components/ToolPageBanner";
 import { useSessionContext } from "src/frontend/contexts/SessionContext";
 import { useLang } from "src/frontend/i18n";
-import { getPanchanga } from "src/backend/services/calcPanchanga";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -13,12 +13,14 @@ export default function MonthlyCalendar() {
     const session = useSessionContext();
     const { t } = useLang();
 
-    const today = DateTime.now();
+    const today = DateTime.now().setZone(session.searchParams.tznm);
     const [currentMonth, setCurrentMonth] = useState(today);
     const [currentIndex, setCurrentIndex] = useState(today.day - 1);
 
     const monthData = useMemo(() => {
-        const startOfMonth = currentMonth.startOf("month");
+        const startOfMonth = currentMonth
+            .setZone(session.searchParams.tznm, { keepLocalTime: true })
+            .startOf("month");
         const daysInMonth = currentMonth.endOf("month").day;
         return Array.from({ length: daysInMonth }, (_, i) =>
             getPanchanga(
@@ -27,7 +29,12 @@ export default function MonthlyCalendar() {
                 session.searchParams.lat
             )
         );
-    }, [currentMonth, session.searchParams.lon, session.searchParams.lat]);
+    }, [
+        currentMonth,
+        session.searchParams.lon,
+        session.searchParams.lat,
+        session.searchParams.tznm,
+    ]);
 
     if (monthData.length === 0) return <Loader />;
 
@@ -186,7 +193,10 @@ export default function MonthlyCalendar() {
                                     background: "#FFFBEB",
                                     borderRight: "1px solid var(--c-border)",
                                 }}>
-                                <FaSun className="h-5 w-5 shrink-0" style={{ color: "#D97706" }} />
+                                <FaSun
+                                    className="h-5 w-5 shrink-0"
+                                    style={{ color: "#D97706" }}
+                                />
                                 <div>
                                     <p
                                         className="text-[9px] font-semibold uppercase"
@@ -205,7 +215,10 @@ export default function MonthlyCalendar() {
                             <div
                                 className="flex items-center gap-2 px-4 py-3"
                                 style={{ background: "#FFF7ED" }}>
-                                <FaSun className="h-5 w-5 shrink-0" style={{ color: "#EA580C" }} />
+                                <FaSun
+                                    className="h-5 w-5 shrink-0"
+                                    style={{ color: "#EA580C" }}
+                                />
                                 <div>
                                     <p
                                         className="text-[9px] font-semibold uppercase"

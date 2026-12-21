@@ -1,0 +1,709 @@
+.pan-page {
+    --pan-line: 1px solid var(--c-border);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-text);
+}
+.pan-page button {
+    cursor: pointer;
+}
+.pan-hero {
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    background: #242344;
+    color: white;
+    border-radius: 20px 20px 0 0;
+}
+.pan-sky {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    width: min(78%, 750px);
+    mask-image: linear-gradient(to right, transparent, black 38%);
+}
+.pan-heading {
+    padding: 26px clamp(20px, 3vw, 38px);
+    width: 64%;
+}
+.pan-heading h1 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #ffcf92;
+    font-weight: 750;
+    font-size: 0.91rem;
+    line-height: 1.4;
+}
+.pan-heading h1 span {
+    height: 1px;
+    width: 24px;
+    background: #edba83;
+    opacity: 0.6;
+}
+.pan-date {
+    font-size: clamp(1.63rem, 3vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.35;
+    margin: 9px 0 3px;
+    letter-spacing: -0.02em;
+}
+.pan-city {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.94rem;
+    color: #f3eaf8;
+    min-height: 29px;
+    text-align: left;
+    max-width: 100%;
+}
+.pan-city svg {
+    flex-shrink: 0;
+    color: #ffca8b;
+}
+.pan-city:hover span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.pan-controls,
+.pan-controls div,
+.pan-controls label,
+.pan-controls button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pan-controls {
+    margin-top: 18px;
+    gap: 12px;
+    justify-content: flex-start;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+.pan-controls div,
+.pan-controls label {
+    border: 1px solid #ffffff4d;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #ffffff12;
+}
+.pan-controls button,
+.pan-controls label {
+    min-width: 41px;
+    height: 40px;
+    padding-inline: 12px;
+}
+.pan-controls button + button {
+    border-left: 1px solid #ffffff36;
+}
+.pan-controls label {
+    position: relative;
+    gap: 9px;
+    background: #ffdbac;
+    color: #35223b;
+    cursor: pointer;
+}
+.pan-controls label:hover {
+    background: #ffebcf;
+}
+.pan-controls button:hover {
+    background: #ffffff26;
+}
+.pan-controls input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+.pan-controls input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+.pan-controls button:focus-visible,
+.pan-controls label:focus-within,
+.pan-city:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -3px;
+}
+.pan-dialog {
+    border-radius: 18px;
+    padding: 20px;
+    color: var(--c-text);
+    width: min(440px, 92vw);
+    margin: auto;
+    max-height: 75dvh;
+    background: var(--c-surface);
+}
+.pan-dialog::backdrop {
+    background: #15163091;
+    backdrop-filter: blur(4px);
+}
+.pan-dialog h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+.pan-dialog input {
+    border: 1px solid var(--c-border-s);
+    border-radius: 10px;
+    padding: 12px;
+    width: 100%;
+    margin: 10px 0;
+}
+.pan-city-result {
+    display: block;
+    width: 100%;
+    padding: 13px 10px;
+    text-align: left;
+    font-size: 0.9rem;
+    border-bottom: var(--pan-line);
+}
+.pan-city-result:hover {
+    background: var(--c-warm);
+}
+.pan-lights,
+.pan-panel,
+.pan-tabs {
+    border: var(--pan-line);
+    background: var(--c-surface);
+    border-radius: 16px;
+    box-shadow: 0 3px 10px #25234505;
+}
+.pan-lights {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 17px 0;
+    border-radius: 0 0 18px 18px;
+}
+.pan-lights div {
+    position: relative;
+    padding-left: clamp(70px, 7vw, 98px);
+}
+.pan-lights div + div {
+    border-left: var(--pan-line);
+}
+.pan-lights dt {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--c-text-m);
+}
+.pan-lights dd {
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.5;
+}
+.pan-lights dt svg {
+    position: absolute;
+    left: clamp(16px, 2.4vw, 38px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    padding: 3px;
+    border-radius: 14px;
+    background: #fff3e2;
+    color: #b85b17;
+}
+.pan-lights div:nth-child(n + 3) dt svg {
+    color: #625799;
+    background: #f1effc;
+}
+.pan-page small {
+    font-size: 0.78rem;
+    color: var(--c-text-m);
+    font-weight: 600;
+}
+.pan-local {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 12px 3px;
+    color: var(--c-text-m);
+    font-size: 0.8rem;
+    font-weight: 550;
+}
+.pan-local div {
+    display: inline-flex;
+    flex-shrink: 0;
+    border: var(--pan-line);
+    background: white;
+    border-radius: 9px;
+    padding: 2px;
+}
+.pan-local button {
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-weight: 700;
+}
+.pan-local button[aria-pressed="true"] {
+    background: var(--c-maroon);
+    color: white;
+}
+.pan-anchor {
+    scroll-margin-top: var(--c-header-h);
+}
+.pan-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 16px;
+    position: sticky;
+    top: var(--c-header-h);
+    z-index: 5;
+    padding: 5px;
+    border-radius: 14px;
+}
+.pan-tabs button {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    padding: 11px 0;
+    font-size: 0.94rem;
+    color: var(--c-text-m);
+    font-weight: 700;
+    border-radius: 10px;
+}
+.pan-tabs button:hover {
+    background: var(--c-warm);
+}
+.pan-tabs button[aria-pressed="true"] {
+    background: #ffecdc;
+    color: #953d14;
+}
+.pan-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 16px;
+}
+.pan-wide {
+    grid-column: 1/-1;
+}
+.pan-panel {
+    padding: 17px clamp(16px, 2vw, 25px);
+    min-width: 0;
+}
+.pan-panel h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+.pan-panel h2 svg {
+    color: var(--c-primary);
+    flex-shrink: 0;
+}
+.pan-panel h2 small {
+    margin-left: auto;
+}
+.pan-panel h3 {
+    margin: 24px 0 10px;
+    font-size: 1rem;
+    font-weight: 750;
+}
+.pan-elements > div,
+.pan-windows > div,
+.pan-duration,
+.pan-intervals > div {
+    display: flex;
+    align-items: center;
+    min-height: 51px;
+    gap: 8px;
+    border-top: var(--pan-line);
+    font-size: 0.92rem;
+}
+.pan-elements dt,
+.pan-windows dt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--c-text-2);
+}
+.pan-elements dt {
+    width: 31%;
+}
+.pan-elements dt svg {
+    color: #8c572b;
+    background: #fff1df;
+    border-radius: 9px;
+    padding: 7px;
+    width: 29px;
+    height: 29px;
+}
+.pan-elements > div:nth-child(even) svg {
+    background: #eeeaf8;
+    color: #5f5095;
+}
+.pan-elements dd,
+.pan-windows dd {
+    font-weight: 750;
+}
+.pan-elements dd:last-child,
+.pan-windows dd {
+    margin-left: auto;
+    text-align: right;
+}
+.pan-elements dd:last-child {
+    font-weight: 550;
+    font-size: 0.83rem;
+    color: var(--c-text-m);
+}
+.pan-more {
+    margin-top: 4px;
+    padding: 6px 0;
+    color: var(--c-primary);
+    font-size: 0.88rem;
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.pan-more:hover {
+    text-decoration: underline;
+}
+.pan-good {
+    --tone: #337453;
+}
+.pan-caution {
+    --tone: #a34135;
+}
+.pan-neutral {
+    --tone: #696484;
+}
+.pan-windows dt::before,
+.pan-key p:not(:last-child)::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 100%;
+    background: var(--tone);
+    flex-shrink: 0;
+}
+.pan-windows dd {
+    color: var(--tone);
+}
+.pan-current {
+    background: #f5f2fb;
+}
+.pan-current strong {
+    color: var(--c-primary);
+    font-size: 0.75rem;
+}
+.pan-key p {
+    font-size: 0.94rem;
+    line-height: 1.65;
+    margin-top: 16px;
+}
+.pan-key p::before {
+    margin-right: 8px;
+}
+.pan-calendar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 30px;
+}
+.pan-calendar > div {
+    display: flex;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-top: var(--pan-line);
+    font-size: 0.93rem;
+    gap: 5px;
+}
+.pan-calendar dt {
+    color: var(--c-text-m);
+}
+.pan-calendar dd {
+    font-weight: 750;
+}
+.pan-note {
+    color: var(--c-text-m);
+    font-size: 0.84rem;
+    margin: 14px 3px 4px;
+}
+.pan-method summary {
+    color: var(--c-primary);
+    cursor: pointer;
+    font-weight: 700;
+}
+.pan-method p {
+    line-height: 1.65;
+    max-width: 85ch;
+    margin-top: 8px;
+}
+.pan-timeline li {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 0;
+    border-top: var(--pan-line);
+    font-size: 0.91rem;
+    font-weight: 700;
+}
+.pan-timeline time {
+    width: 44%;
+    font-weight: 600;
+    color: var(--c-text-m);
+}
+.pan-timeline span {
+    border-left: 3px solid var(--c-gold);
+    padding-left: 12px;
+}
+.pan-bar {
+    background: var(--c-maroon);
+    border-radius: 20px;
+    overflow: hidden;
+}
+.pan-bar div {
+    background: #eba154;
+    height: 10px;
+}
+.pan-duration,
+.pan-intervals > div {
+    justify-content: space-between;
+}
+.pan-intervals > div {
+    font-size: 0.84rem;
+}
+.pan-intervals dd {
+    text-align: right;
+}
+.pan-planets small {
+    display: none;
+}
+.pan-planets {
+    width: 100%;
+    text-align: left;
+    font-size: 0.93rem;
+}
+.pan-planets th,
+.pan-planets td {
+    padding: 12px 8px;
+    border-bottom: var(--pan-line);
+}
+.pan-planets thead {
+    background: var(--c-warm);
+}
+.pan-planets tr:last-child td,
+.pan-planets tr:last-child th {
+    border-bottom: 0;
+}
+@media (max-width: 1020px) {
+    .pan-sky {
+        width: 68%;
+        mask-image: linear-gradient(to right, transparent, black 48%);
+    }
+    .pan-lights div {
+        padding-left: 63px;
+    }
+    .pan-lights dt svg {
+        left: 12px;
+        width: 40px;
+        height: 40px;
+    }
+    .pan-lights dd {
+        font-size: 0.97rem;
+    }
+    .pan-elements dt {
+        gap: 6px;
+    }
+    .pan-elements > div,
+    .pan-windows > div {
+        font-size: 0.86rem;
+    }
+}
+@media (max-width: 860px) {
+    .pan-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .pan-calendar {
+        column-gap: 17px;
+    }
+    .pan-lights {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 14px;
+    }
+    .pan-lights div:nth-child(3) {
+        border-left: 0;
+    }
+    .pan-calendar > div {
+        font-size: 0.86rem;
+    }
+    .pan-sky {
+        width: 76%;
+        height: 100%;
+        mask-image: linear-gradient(to right, transparent, black 70%);
+    }
+    .pan-heading {
+        width: 78%;
+    }
+}
+@media (max-width: 650px) {
+    .pan-hero {
+        border-radius: 15px 15px 0 0;
+    }
+    .pan-sky {
+        width: 100%;
+        height: auto;
+        max-height: 180px;
+        mask-image: linear-gradient(to bottom, transparent, black 42%);
+    }
+    .pan-heading {
+        width: 100%;
+        padding: 19px 18px max(68px, 22vw);
+    }
+    .pan-heading h1 {
+        font-size: 0.8rem;
+    }
+    .pan-date {
+        font-size: clamp(1.22rem, 5.6vw, 1.75rem);
+        margin: 7px 0 2px;
+    }
+    .pan-city {
+        font-size: 0.8rem;
+    }
+    .pan-controls {
+        gap: 8px;
+        margin-top: 10px;
+        font-size: 0.8rem;
+    }
+    .pan-controls button,
+    .pan-controls label {
+        min-width: 36px;
+        height: 38px;
+        padding-inline: 9px;
+        background: #343051;
+    }
+    .pan-controls label {
+        background: #ffdbac;
+    }
+    .pan-lights {
+        padding: 14px 0;
+        row-gap: 12px;
+    }
+    .pan-lights div {
+        padding-left: 49px;
+    }
+    .pan-lights dt svg {
+        left: 9px;
+        width: 33px;
+        height: 33px;
+        border-radius: 11px;
+    }
+    .pan-lights dt {
+        font-size: 0.75rem;
+    }
+    .pan-lights dd {
+        font-size: 0.85rem;
+    }
+    .pan-lights small {
+        display: block;
+        font-size: 0.7rem;
+    }
+    .pan-local {
+        font-size: 0.7rem;
+        margin: 9px 0;
+    }
+    .pan-local button {
+        padding: 5px 7px;
+    }
+    .pan-tabs {
+        margin-bottom: 10px;
+        padding: 4px;
+    }
+    .pan-tabs button {
+        font-size: 0.78rem;
+        gap: 5px;
+        flex-direction: column;
+        padding: 8px 0;
+        line-height: 1.3;
+    }
+    .pan-tabs button svg {
+        font-size: 0.95rem;
+    }
+    .pan-panel {
+        padding: 14px;
+    }
+    .pan-panel h2 {
+        font-size: 1rem;
+        gap: 7px;
+    }
+    .pan-panel small,
+    .pan-elements dd:last-child {
+        font-size: 0.74rem;
+    }
+    .pan-elements > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 1.2fr;
+        gap: 0 5px;
+        padding: 8px 0;
+    }
+    .pan-elements dt {
+        width: auto;
+        grid-row: 1/3;
+    }
+    .pan-elements dd {
+        text-align: right;
+    }
+    .pan-elements dt svg {
+        width: 24px;
+        height: 24px;
+        padding: 5px;
+        flex-shrink: 0;
+    }
+    .pan-range {
+        font-size: 0.79rem;
+    }
+    .pan-range small {
+        display: block;
+    }
+    .pan-calendar {
+        grid-template-columns: 1fr;
+    }
+    .pan-calendar > div {
+        padding: 10px 0;
+    }
+    .pan-planets {
+        font-size: 0.78rem;
+        table-layout: fixed;
+    }
+    .pan-planets th,
+    .pan-planets td {
+        padding: 10px 2px;
+        overflow-wrap: anywhere;
+    }
+    .pan-planets th:nth-child(4) {
+        width: 36%;
+    }
+    .pan-planets tr > :is(:nth-child(3), :nth-child(5)) {
+        display: none;
+    }
+    .pan-planets small {
+        display: block;
+        font-size: 0.71rem;
+        line-height: 1.45;
+        font-weight: 500;
+    }
+    .pan-timeline li {
+        gap: 5px;
+        font-size: 0.85rem;
+    }
+    .pan-timeline time {
+        width: 47%;
+    }
+    .pan-current strong {
+        display: block;
+    }
+}

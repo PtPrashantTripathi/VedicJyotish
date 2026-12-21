@@ -1,9 +1,13 @@
 export function calcRiseSet(
     jd: number,
     ipl: number,
-    geopos: [longitude: number, latitude: number, elevation: number]
+    geopos: [longitude: number, latitude: number, elevation: number],
+    horizon: "geometric" | "apparent" = "geometric"
 ) {
-    const flag = swe.SE_BIT_DISC_CENTER | swe.SE_BIT_NO_REFRACTION;
+    const flag =
+        horizon === "geometric"
+            ? swe.SE_BIT_DISC_CENTER | swe.SE_BIT_NO_REFRACTION
+            : 0;
 
     /** Call swe_rise_trans for rise */
     const rise_jd = swe.swe_rise_trans(

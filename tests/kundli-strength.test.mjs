@@ -3,23 +3,12 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { mock, test } from "node:test";
 import { DateTime } from "luxon";
-import { createServer } from "vite";
+import { loadEphemeris } from "./ephemeris.mjs";
 
-const vite = await createServer({
-    cacheDir: "node_modules/.vite-strength-test",
-    server: { middlewareMode: true, hmr: false, watch: null },
-    optimizeDeps: { noDiscovery: true },
-});
-const { default: SwissEPH } = await vite.ssrLoadModule(
-    "/src/backend/modules/sweph-wasm/src/index.ts"
-);
-const { Kundli } = await vite.ssrLoadModule("/src/backend/services/Kundli.ts");
-const { getKundliStrength, aspectStrength } = await vite.ssrLoadModule(
-    "/src/backend/services/KundliStrength.ts"
-);
-
-const loadService = name =>
-    vite.ssrLoadModule("/src/backend/services/" + name + ".ts");
+const { loadService, close: closeServer } = await loadEphemeris("strength");
+const { Kundli } = await loadService("Kundli");
+const { getKundliStrength, aspectStrength } =
+    await loadService("KundliStrength");
 const { getKarana } = await loadService("constants/Karana");
 const { getTithi } = await loadService("constants/Tithi");
 const details = await loadService("KundliDetails");
@@ -30,23 +19,7 @@ const { getKundliVarga, kundliVargas } = await loadService("KundliVargas");
 const { amshaDeity } = await loadService("KundliAmsha");
 const { getKundliAshtakavarga } = await loadService("KundliAshtakavarga");
 const { calcVimsottariDasa } = await loadService("calcVimsottariDasa/index");
-globalThis.swe = await SwissEPH.init(
-    resolve("src/backend/modules/sweph-wasm/src/wasm/swisseph.wasm")
-);
-await vite.close();
-const localFiles = mock.method(
-    globalThis,
-    "fetch",
-    async path => new Response(await readFile(path))
-);
-try {
-    await swe.swe_set_ephe_path("public/assets/ephe", [
-        "sepl_18.se1",
-        "semo_18.se1",
-    ]);
-} finally {
-    localFiles.mock.restore();
-}
+await closeServer();
 
 // Use the J2000 epoch at the equator, with the actual Swiss Ephemeris module.
 const chart = (date = DateTime.utc(2000, 1, 1, 12)) => Kundli(date, 0, 0);

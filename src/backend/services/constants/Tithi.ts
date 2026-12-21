@@ -25,20 +25,20 @@ export type TithiEn =
     | "Purnima";
 
 export type TithiHi =
-    | "प्रथमा"
+    | "प्रतिपदा"
     | "द्वितीया"
-    | "तृतिया"
+    | "तृतीया"
     | "चतुर्थी"
     | "पंचमी"
     | "षष्ठी"
     | "सप्तमी"
     | "अष्टमी"
-    | "नवमीं"
+    | "नवमी"
     | "दशमी"
     | "एकादशी"
-    | "व्दादशी"
+    | "द्वादशी"
     | "त्रयोदशी"
-    | "चर्तुदशी"
+    | "चतुर्दशी"
     | "अमावस्या"
     | "पूर्णिमा";
 
@@ -95,20 +95,20 @@ export const DEG_PER_TITHI = 360 / TOTAL_TITHIS;
  * @type {Record<TithiEn, TithiDetail>}
  */
 export const TithiDetails: Record<TithiEn, TithiDetail> = {
-    Pratipada: { num: 1, name: { english: "Pratipada", hindi: "प्रथमा" } },
+    Pratipada: { num: 1, name: { english: "Pratipada", hindi: "प्रतिपदा" } },
     Dvitiya: { num: 2, name: { english: "Dvitiya", hindi: "द्वितीया" } },
-    Tritiya: { num: 3, name: { english: "Tritiya", hindi: "तृतिया" } },
+    Tritiya: { num: 3, name: { english: "Tritiya", hindi: "तृतीया" } },
     Chaturthi: { num: 4, name: { english: "Chaturthi", hindi: "चतुर्थी" } },
     Panchami: { num: 5, name: { english: "Panchami", hindi: "पंचमी" } },
     Shashthi: { num: 6, name: { english: "Shashthi", hindi: "षष्ठी" } },
     Saptami: { num: 7, name: { english: "Saptami", hindi: "सप्तमी" } },
     Ashtami: { num: 8, name: { english: "Ashtami", hindi: "अष्टमी" } },
-    Navami: { num: 9, name: { english: "Navami", hindi: "नवमीं" } },
+    Navami: { num: 9, name: { english: "Navami", hindi: "नवमी" } },
     Dasami: { num: 10, name: { english: "Dasami", hindi: "दशमी" } },
     Ekadasi: { num: 11, name: { english: "Ekadasi", hindi: "एकादशी" } },
-    Dwadasi: { num: 12, name: { english: "Dwadasi", hindi: "व्दादशी" } },
+    Dwadasi: { num: 12, name: { english: "Dwadasi", hindi: "द्वादशी" } },
     Trayodasi: { num: 13, name: { english: "Trayodasi", hindi: "त्रयोदशी" } },
-    Chaturdasi: { num: 14, name: { english: "Chaturdasi", hindi: "चर्तुदशी" } },
+    Chaturdasi: { num: 14, name: { english: "Chaturdasi", hindi: "चतुर्दशी" } },
     Amavasya: { num: 15, name: { english: "Amavasya", hindi: "अमावस्या" } },
     Purnima: { num: 30, name: { english: "Purnima", hindi: "पूर्णिमा" } }, // Special case
 };

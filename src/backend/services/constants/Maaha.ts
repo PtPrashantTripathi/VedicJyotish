@@ -1,9 +1,12 @@
-import { type SeasonDetail, Seasons } from "src/backend/services/constants/Season";
+import {
+    type SeasonDetail,
+    Seasons,
+} from "src/backend/services/constants/Season";
 import type { Translation } from "src/backend/services/types";
 
 // Type Definitions
 export type MaahaEn =
-    | "Chhaitra"
+    | "Chaitra"
     | "Vaishakha"
     | "Jyeshtha"
     | "Ashadha"
@@ -49,8 +52,8 @@ export interface MaahaDetail {
  * @type {Record<MaahaEn, MaahaDetail>}
  */
 export const MaahaDetails: Record<MaahaEn, MaahaDetail> = {
-    Chhaitra: {
-        name: { english: "Chhaitra", hindi: "चैत्र" },
+    Chaitra: {
+        name: { english: "Chaitra", hindi: "चैत्र" },
         num: 1,
         season: Seasons.Vasant,
     },

@@ -167,7 +167,7 @@ export function Kundli(
         ? civilDaySun.rise_jd
         : calcRiseSet(solarDay.set_jd, swe.SE_SUN, location).rise_jd;
     const solarDate = datetime.minus({ days: Number(beforeSunrise) });
-    const panchanga = getPanchanga(solarDate, longitude, latitude);
+    const panchanga = getPanchanga(solarDate, longitude, latitude, "geometric");
 
     const daybirth = tjd_ut < solarDay.set_jd;
     // Seven planetary eighths followed by an unruled eighth. At night

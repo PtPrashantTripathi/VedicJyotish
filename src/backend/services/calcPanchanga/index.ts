@@ -1,16 +1,3 @@
-/**
- * @file Panchang.ts
- * @brief A comprehensive Panchang calculator using the Swiss Ephemeris library.
- *
- * This program calculates the five elements of the Hindu lunar calendar (Panchang)
- * for a given date, time, and location:
- * 1. Tithi (Lunar Day)
- * 2. Vara (Weekday)
- * 3. Nakshatra (Lunar Mansion)
- * 4. Yoga (Luni-Solar combination)
- * 5. Karana (Half of a Tithi)
- */
-import { toFixedLengthArray } from "src/backend/modules/fixed-len-array/src/index";
 import type { DateTime } from "luxon";
 import { calculateKalavelas } from "src/backend/services/calcKalavelas";
 import { calcSamvatsara } from "src/backend/services/calcPanchanga/calc_samvatsara";
@@ -28,166 +15,174 @@ import { getRasi } from "src/backend/services/constants/Rasi";
 import { getTithi } from "src/backend/services/constants/Tithi";
 import { type DayEn, VarasDetails } from "src/backend/services/constants/Varas";
 import { getYoga } from "src/backend/services/constants/Yoga";
-import { MOD360 } from "src/backend/services/utils";
 
-/** Main calculation function */
-export function getPanchanga(
-    input_dt: DateTime<true>,
-    longitude: number, // north positive
-    latitude: number // east positive
+const dayMs = 86400000;
+
+function longitudes(jd: number) {
+    const flags = swe.SEFLG_SWIEPH | swe.SEFLG_SPEED | swe.SEFLG_SIDEREAL;
+    return {
+        sun: swe.swe_calc_ut(jd, swe.SE_SUN, flags)[0],
+        moon: swe.swe_calc_ut(jd, swe.SE_MOON, flags)[0],
+    };
+}
+
+// Work in elapsed time so a daylight-saving transition cannot shift an event.
+export function localTime(
+    day: { datetime: DateTime<true>; tjd_ut: number },
+    jd: number
 ) {
-    // Convert current system time to Julian Day UT
-    const datetime = input_dt.startOf("day").plus({ minute: input_dt.offset });
+    return day.datetime.plus({
+        milliseconds: Math.round((jd - day.tjd_ut) * dayMs),
+    });
+}
+
+export function getAngas(jd: number) {
+    const { sun, moon } = longitudes(jd);
+    const lunar = (angle: number) => find_lunar_event_time(jd, angle);
+    const sum = (angle: number) => find_yoga_crossing_time(jd, angle);
+    const nakshatra = getNakshatra(moon);
+    const tithi = getTithi(sun, moon);
+    const yoga = getYoga(sun, moon);
+    const karana = getKarana(sun, moon);
+    return {
+        tithi: {
+            ...tithi,
+            start: lunar(tithi.range.start),
+            end: lunar(tithi.range.end),
+        },
+        nakshatra: {
+            ...nakshatra,
+            // Moon crossings search forwards. The current star can start more than 24 hours ago.
+            start: swe.swe_mooncross_ut(
+                nakshatra.range.start,
+                jd - 2,
+                swe.SEFLG_SIDEREAL
+            ),
+            end: swe.swe_mooncross_ut(
+                nakshatra.range.end,
+                jd,
+                swe.SEFLG_SIDEREAL
+            ),
+        },
+        yoga: {
+            ...yoga,
+            start: sum(yoga.range.start),
+            end: sum(yoga.range.end),
+        },
+        karana: {
+            ...karana,
+            start: lunar(karana.range.start),
+            end: lunar(karana.range.end),
+        },
+    };
+}
+
+function lunarMonth(sunrise: number, phase: number) {
+    // Amanta months begin at new moon. No solar ingress in the lunation marks Adhika.
+    const lunation = 29.53059;
+    const previous = find_lunar_event_time(
+        sunrise - (phase / 360) * lunation,
+        0
+    );
+    const next = find_lunar_event_time(previous + lunation, 0);
+    const startSign = getRasi(longitudes(previous).sun).rasi_num;
+    const endSign = getRasi(longitudes(next).sun).rasi_num;
+    return {
+        ...getMaaha(((startSign % 12) + 1) as MaahaNumber),
+        adhika: startSign === endSign,
+    };
+}
+
+export function getPanchanga(
+    input: DateTime<true>,
+    longitude: number,
+    latitude: number,
+    horizon: "apparent" | "geometric" = "apparent"
+) {
+    swe.swe_set_sid_mode(swe.SE_SIDM_LAHIRI, 0, 0);
+    const datetime = input.startOf("day");
     const utc_dt = datetime.toUTC();
     const tjd_ut = swe.swe_utc_to_jd(
         utc_dt.year,
         utc_dt.month,
         utc_dt.day,
-        0,
-        0,
-        0,
+        utc_dt.hour,
+        utc_dt.minute,
+        utc_dt.second,
         swe.SE_GREG_CAL
     )[1];
-
-    const iflag = swe.SEFLG_SWIEPH | swe.SEFLG_SPEED | swe.SEFLG_SIDEREAL;
-
-    // Ayanamsa
-    const ayanamsa = swe.swe_get_ayanamsa_ex_ut(tjd_ut, iflag);
-
-    // Get Sun and Moon positions at the given time
-    const sun_lon = swe.swe_calc_ut(tjd_ut, swe.SE_SUN, iflag)[0];
-    const moon_lon = swe.swe_calc_ut(tjd_ut, swe.SE_MOON, iflag)[0];
-
-    // Sun and Moon info
-    const sun_rashi = getRasi(sun_lon);
-    const moon_rashi = getRasi(moon_lon);
-
-    // Panchang Details
-
-    // Calculate rise/set times
-    const geopos = toFixedLengthArray([longitude, latitude, 0], 3);
-
-    // Calculate Hindu Today Sunrise and SunSet
-    const today_sun = calcRiseSet(tjd_ut, swe.SE_SUN, geopos);
-
-    // Calculate Hindu Next Day Sunrise
-    const tomorrow_sun = calcRiseSet(tjd_ut + 1, swe.SE_SUN, geopos);
-
-    // Calculate Hindu Day Sunrise and SunSet
-    const today_moon = calcRiseSet(today_sun.rise_jd, swe.SE_MOON, geopos);
-
-    // Vara (Weekday) - No calculation needed, direct function
-    const vara = VarasDetails[datetime.weekdayLong as DayEn];
-
-    // Tithi - Optimized calculation
-    const tithi = getTithi(sun_lon, moon_lon);
-    const tithi_start_jd = find_lunar_event_time(
-        tjd_ut - 0.5,
-        tithi.range.start
-    );
-    const tithi_end_jd = find_lunar_event_time(tjd_ut, tithi.range.end);
-
-    // Nakshatra - Use direct swe_mooncross_ut
-    const nakshatra = getNakshatra(moon_lon);
-    const nakshatra_start_jd = swe.swe_mooncross_ut(
-        nakshatra.range.start,
-        tjd_ut - 1.0,
-        swe.SEFLG_SIDEREAL
-    );
-    const nakshatra_end_jd = swe.swe_mooncross_ut(
-        nakshatra.range.end,
+    const place: [number, number, number] = [longitude, latitude, 0];
+    const { rise_jd: rise, set_jd: set } = calcRiseSet(
         tjd_ut,
-        swe.SEFLG_SIDEREAL
+        swe.SE_SUN,
+        place,
+        horizon
     );
-
-    // Yoga - Optimized calculation
-    const yoga = getYoga(sun_lon, moon_lon);
-    const yoga_start_jd = find_yoga_crossing_time(
-        tjd_ut - 0.5,
-        yoga.range.start
-    );
-    const yoga_end_jd = find_yoga_crossing_time(tjd_ut, yoga.range.end);
-
-    // Karana - Optimized calculation
-    const karana = getKarana(sun_lon, moon_lon);
-    const karana_start_jd = find_lunar_event_time(
-        tjd_ut - 0.25,
-        karana.range.start
-    );
-    const karana_end_jd = find_lunar_event_time(tjd_ut, karana.range.end);
-
-    // Masa
-    const slast = MOD360(
-        swe.swe_calc_ut(
-            today_sun.rise_jd - (tithi.lunarphase / 360.0) * 30.0,
-            swe.SE_SUN,
-            iflag
-        )[0]
-    );
-    const snext = MOD360(
-        swe.swe_calc_ut(
-            today_sun.rise_jd + ((30.0 - tithi.lunarphase) / 360.0) * 30.0,
-            swe.SE_SUN,
-            iflag
-        )[0]
-    );
-    const m1 = Math.floor(slast / 30.0) + 1;
-    const m2 = Math.floor(snext / 30.0) + 1;
-    const masa_num = m1 === m2 ? (m1 % 12) + 1 : (m1 % 12) + 1;
-
-    // Converts a Julian Day to DateTime with original timezone
-    const jdToDateTime = (jd: number) => {
-        const dt = datetime.plus({ days: jd - tjd_ut });
-        if (!dt.isValid) throw new Error("Invalid date");
-        return { jd, dt };
-    };
-
+    const next = calcRiseSet(set, swe.SE_SUN, place, horizon).rise_jd;
+    const time = (jd: number) => ({
+        jd,
+        dt: localTime({ datetime, tjd_ut }, jd),
+    });
+    const sunrise = time(rise);
+    if (!sunrise.dt.hasSame(datetime, "day") || !(rise < set && set < next)) {
+        throw new Error("No local sunrise for this day");
+    }
+    // The Moon can set before it rises, or have no rise/set in this sunrise day.
+    function moonEvent(event: number) {
+        try {
+            const jd = swe.swe_rise_trans(
+                rise,
+                swe.SE_MOON,
+                null,
+                swe.SEFLG_SWIEPH,
+                event | swe.SE_BIT_DISC_CENTER | swe.SE_BIT_NO_REFRACTION,
+                place,
+                0,
+                0
+            );
+            return jd >= rise && jd < next ? time(jd) : undefined;
+        } catch {
+            return undefined;
+        }
+    }
+    const { sun, moon } = longitudes(rise);
+    const { tithi, nakshatra, yoga, karana } = getAngas(rise);
+    const masa = lunarMonth(rise, tithi.lunarphase);
+    const vara = VarasDetails[datetime.setLocale("en").weekdayLong as DayEn];
+    function interval<T extends { start: number; end: number }>({
+        start,
+        end,
+        ...item
+    }: T) {
+        return { ...item, start: time(start), end: time(end) };
+    }
     return {
         datetime,
         utc_dt,
         tjd_ut,
         latitude,
         longitude,
-        ayanamsa,
-        sun_rashi,
-        moon_rashi,
-        sunrise: jdToDateTime(today_sun.rise_jd),
-        sunset: jdToDateTime(today_sun.set_jd),
-        moonrise: jdToDateTime(today_moon.rise_jd),
-        moonset: jdToDateTime(today_moon.set_jd),
+        ayanamsa: swe.swe_get_ayanamsa_ex_ut(
+            horizon === "geometric" ? tjd_ut : rise,
+            swe.SEFLG_SWIEPH | swe.SEFLG_SIDEREAL
+        ),
+        sun_rashi: getRasi(sun),
+        moon_rashi: getRasi(moon),
+        sunrise,
+        sunset: time(set),
+        nextSunrise: time(next),
+        moonrise: moonEvent(swe.SE_CALC_RISE),
+        moonset: moonEvent(swe.SE_CALC_SET),
         vara,
-        tithi: {
-            ...tithi,
-            start: jdToDateTime(tithi_start_jd),
-            end: jdToDateTime(tithi_end_jd),
-        },
-        nakshatra: {
-            ...nakshatra,
-            start: jdToDateTime(nakshatra_start_jd),
-            end: jdToDateTime(nakshatra_end_jd),
-        },
-        yoga: {
-            ...yoga,
-            start: jdToDateTime(yoga_start_jd),
-            end: jdToDateTime(yoga_end_jd),
-        },
-        karana: {
-            ...karana,
-            start: jdToDateTime(karana_start_jd),
-            end: jdToDateTime(karana_end_jd),
-        },
-        masa: getMaaha(masa_num as MaahaNumber),
-        samvatsara: calcSamvatsara(tjd_ut, masa_num),
-        kalavelas: calculateKalavelas(
-            today_sun.rise_jd,
-            today_sun.set_jd,
-            tomorrow_sun.rise_jd,
-            vara.num % 7
-        ),
-        rahu_kalam: calculateRahuKalam(
-            today_sun.rise_jd,
-            today_sun.set_jd,
-            vara.num % 7
-        ),
+        tithi: interval(tithi),
+        nakshatra: interval(nakshatra),
+        yoga: interval(yoga),
+        karana: interval(karana),
+        masa,
+        samvatsara: calcSamvatsara(datetime, masa.num),
+        kalavelas: calculateKalavelas(rise, set, next, vara.num % 7),
+        rahu_kalam: calculateRahuKalam(rise, set, vara.num % 7),
     };
 }
+
+export type Panchanga = ReturnType<typeof getPanchanga>;
