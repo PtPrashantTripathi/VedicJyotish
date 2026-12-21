@@ -1,3 +1,4 @@
+import ToolPageBanner from "src/frontend/components/ToolPageBanner";
 import { DateTime } from "luxon";
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
@@ -58,24 +59,9 @@ export default function Panchang() {
     return (
         <div className="min-h-screen" style={{ background: "var(--c-bg)" }}>
             {/* Page Header */}
-            <div
-                className="mb-4 overflow-hidden rounded-2xl px-4 py-4"
-                style={{
-                    background:
-                        "linear-gradient(135deg, #D4A373 0%, #4A3B32 100%)",
-                    boxShadow: "0 4px 20px rgba(212,163,115,0.28)",
-                }}>
-                <p className="text-[10px] font-semibold tracking-widest text-white/60 uppercase">
-                    दैनिक
-                </p>
-                <h1 className="mt-0.5 text-xl font-bold text-white">
-                    {t("dailyPanchang")}
-                </h1>
-                <p className="mt-0.5 text-xs text-white/70">
-                    {panchanga.datetime.toFormat("dd MMMM yyyy")} •{" "}
-                    {session.searchParams.city}
-                </p>
-            </div>
+            <ToolPageBanner title={t("dailyPanchang")} hindi="दैनिक पंचांग">
+                {panchanga.datetime.toFormat("dd MMMM yyyy")} · {session.searchParams.city}
+            </ToolPageBanner>
 
             {/* Tabs */}
             <div

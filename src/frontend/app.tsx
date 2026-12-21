@@ -20,18 +20,19 @@ export default function App() {
     const session = useSessionState();
     return (
         <SessionContext value={session}>
-            <div
-                className="min-h-screen"
-                style={{ background: "var(--c-bg)", color: "var(--c-text)" }}>
+            <div className="site-shell">
                 <Header />
                 <div
+                    aria-hidden="true"
                     onClick={() => session.setNav(false)}
                     className={
-                        "fixed inset-0 z-40 bg-black/50 opacity-0 transition-opacity duration-300" +
-                        (session.nav ? " opacity-100" : " pointer-events-none")
+                        "fixed inset-0 z-40 bg-black/50 transition-opacity duration-300" +
+                        (session.nav
+                            ? " opacity-100"
+                            : " pointer-events-none opacity-0")
                     }></div>
                 <Navigation />
-                <main className="mx-auto w-full max-w-7xl px-3 py-4 pb-24 md:px-5 md:py-6 md:pb-24">
+                <main inert={session.nav} className="site-main">
                     <Errors />
 
                     {session.searchParams.page === "Home" ? (
@@ -58,8 +59,6 @@ export default function App() {
                         </section>
                     )}
                 </main>
-
-                {/* <DATEDETAILSPAGE /> */}
 
                 <Footer />
             </div>

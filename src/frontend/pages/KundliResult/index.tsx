@@ -5,6 +5,7 @@ import { FaChartBar, FaHourglassHalf,FaStar, FaTable } from "react-icons/fa";
 import ChartInfoTable from "src/frontend/components/ChartInfoTable";
 import KundliChartSVG from "src/frontend/components/KundliChartSVG";
 import KundliYogPhala from "src/frontend/components/KundliYogPhala";
+import ToolLink from "src/frontend/components/ToolLink";
 import VimsottariDasa from "src/frontend/components/VimsottariDasa";
 import { useSessionContext } from "src/frontend/contexts/SessionContext";
 import { Kundli } from "src/backend/services/Kundli";
@@ -126,21 +127,15 @@ export default function KundliResult() {
                         border: "1px solid var(--c-border-s)",
                         boxShadow: "0 4px 20px rgba(125,27,46,0.15)",
                     }}>
-                    <div
-                        className="px-4 py-4"
-                        style={{
-                            background:
-                                "linear-gradient(135deg, #D4A373 0%, #4A3B32 100%)",
-                        }}>
+                    <div className="tool-page-banner kundli-result-banner">
                         <div className="flex items-start gap-3">
-                            <button
-                                onClick={() =>
-                                    session.updateSearchParams({ page: "Home" })
-                                }
-                                className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/20"
-                                aria-label="Go back">
+                            <ToolLink
+                                page="KundliForm"
+                                className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 text-white transition hover:bg-white/15"
+                                aria-label="Edit birth details"
+                                title="Edit birth details">
                                 ←
-                            </button>
+                            </ToolLink>
                             <div>
                                 <p className="text-[10px] font-semibold tracking-widest text-white/60 uppercase">
                                     जन्म कुंडली विश्लेषण
@@ -365,7 +360,7 @@ export default function KundliResult() {
                                 style={{ color: "var(--c-maroon)" }}>
                                 विभागीय चार्ट — Divisional Charts
                             </h2>
-                            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                                 {charts.map(chart => (
                                     <article
                                         key={chart.title}
@@ -380,7 +375,7 @@ export default function KundliResult() {
                                             {chart.title}
                                         </h3>
                                         <div
-                                            className="flex justify-center overflow-x-auto rounded-lg p-2"
+                                            className="flex justify-center rounded-lg p-2"
                                             style={{
                                                 background: "var(--c-surface)",
                                                 border: "1px solid var(--c-border)",

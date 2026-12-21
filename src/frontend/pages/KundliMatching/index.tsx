@@ -1,7 +1,7 @@
+import ToolPageBanner from "src/frontend/components/ToolPageBanner";
 import { DateTime } from "luxon";
 import { type Dispatch, type SetStateAction, useState } from "react";
 import { FaExclamationTriangle } from "react-icons/fa";
-import { useSessionContext } from "src/frontend/contexts/SessionContext";
 import { useLang } from "src/frontend/i18n";
 import {
     type AshtakootResult,
@@ -49,7 +49,6 @@ function verdictKey(verdict: string): string {
 }
 
 export default function KundliMatching() {
-    const session = useSessionContext();
     const { t, isHindi } = useLang();
 
     const [male, setMale] = useState<PersonForm>({ ...DEFAULT_FORM });
@@ -115,28 +114,9 @@ export default function KundliMatching() {
     return (
         <div className="min-h-screen" style={{ background: "var(--c-bg)" }}>
             {/* Header */}
-            <div
-                className="mb-5 overflow-hidden rounded-2xl px-4 py-4"
-                style={{
-                    background:
-                        "linear-gradient(135deg, #D4A373 0%, #4A3B32 100%)",
-                    boxShadow: "0 4px 20px rgba(212,163,115,0.28)",
-                }}>
-                <button
-                    onClick={() => session.updateSearchParams({ page: "Home" })}
-                    className="mb-1 text-sm text-white/70 hover:text-white">
-                    ← {t("back")}
-                </button>
-                <p className="text-[10px] font-semibold tracking-widest text-white/60 uppercase">
-                    अष्टकूट गुण मिलाप
-                </p>
-                <h1 className="mt-0.5 text-xl font-bold text-white">
-                    {t("kundliMatching")}
-                </h1>
-                <p className="mt-0.5 text-xs text-white/70">
-                    8-fold compatibility — 36 points system
-                </p>
-            </div>
+            <ToolPageBanner title={t("kundliMatching")} hindi="अष्टकूट गुण मिलाप">
+                Compare two birth charts using the 36-point Ashtakoota system.
+            </ToolPageBanner>
 
             {/* Forms Grid */}
             <div className="grid gap-4 md:grid-cols-2">

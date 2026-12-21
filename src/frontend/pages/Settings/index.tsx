@@ -1,3 +1,4 @@
+import ToolPageBanner from "src/frontend/components/ToolPageBanner";
 import type { DateTime } from "luxon";
 import { useState } from "react";
 import { FaCog, FaExclamationTriangle,FaGlobe, FaMapMarkerAlt } from "react-icons/fa";
@@ -31,8 +32,11 @@ export default function Settings() {
 
     return (
         <div id="settings">
+            <ToolPageBanner title="Settings" hindi="सेटिंग्स">
+                Set your default location, language and chart preferences.
+            </ToolPageBanner>
             <form className="space-y-6" method="GET" action="">
-                <div className="container mx-auto px-4 py-8">
+                <div className="mx-auto py-2">
                     <div className="mx-auto max-w-2xl space-y-6">
                         {/* <!-- Location Settings  --> */}
                         <div

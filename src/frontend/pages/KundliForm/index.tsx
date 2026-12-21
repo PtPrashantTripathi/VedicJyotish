@@ -1,5 +1,6 @@
+import ToolPageBanner from "src/frontend/components/ToolPageBanner";
 import { useState } from "react";
-import { FaCheckCircle,FaMapMarkerAlt, FaMapPin } from "react-icons/fa";
+import { FaCheckCircle, FaMapMarkerAlt, FaMapPin } from "react-icons/fa";
 import FormInput from "src/frontend/components/base/FormInput";
 import FormSelect from "src/frontend/components/base/FormSelect";
 import { useSessionContext } from "src/frontend/contexts/SessionContext";
@@ -29,26 +30,12 @@ export default function KundliForm() {
     return (
         <div style={{ background: "var(--c-bg)" }}>
             {/* Header */}
-            <div
-                className="mb-5 overflow-hidden rounded-2xl px-4 py-4"
-                style={{
-                    background:
-                        "linear-gradient(135deg, #D4A373 0%, #4A3B32 100%)",
-                    boxShadow: "0 4px 20px rgba(212,163,115,0.28)",
-                }}>
-                <p className="text-[10px] font-semibold tracking-widest text-white/60 uppercase">
-                    ज्योतिष गणना
-                </p>
-                <h1 className="mt-0.5 text-xl font-bold text-white">
-                    {t("generateKundli")}
-                </h1>
-                <p className="mt-0.5 text-xs text-white/70">
-                    {t("birthDataSubtitle")}
-                </p>
-            </div>
+            <ToolPageBanner title={t("generateKundli")} hindi="जन्म विवरण">
+                {t("birthDataSubtitle")}
+            </ToolPageBanner>
 
             <form
-                className="space-y-4 rounded-2xl p-4"
+                className="mx-auto max-w-3xl space-y-5 rounded-2xl p-4 sm:p-7"
                 style={{
                     background: "var(--c-surface)",
                     border: "1px solid var(--c-border)",
@@ -63,36 +50,62 @@ export default function KundliForm() {
                     value="KundliResult"
                     readOnly
                 />
-
-                <FormInput
-                    type="text"
-                    id="user"
-                    name="user"
-                    placeholder={t("fullName")}
-                    label={t("fullName")}
-                    value={
-                        session.searchParams.user !== "User"
-                            ? session.searchParams.user
-                            : undefined
-                    }
-                    onChange={e =>
-                        session.updateSearchParams({ user: e.target.value })
-                    }
+                <input
+                    type="hidden"
+                    name="tz"
+                    value={session.searchParams.tz}
                 />
+                {!showAdvanced && (
+                    <>
+                        <input
+                            type="hidden"
+                            name="tznm"
+                            value={session.searchParams.tznm}
+                        />
+                        <input
+                            type="hidden"
+                            name="lat"
+                            value={session.searchParams.lat}
+                        />
+                        <input
+                            type="hidden"
+                            name="lon"
+                            value={session.searchParams.lon}
+                        />
+                    </>
+                )}
 
-                <FormSelect
-                    id="gender"
-                    name="gender"
-                    label={t("gender")}
-                    value={session.searchParams.gender}
-                    onChange={e =>
-                        session.updateSearchParams({
-                            gender: e.target.value as "M" | "F",
-                        })
-                    }>
-                    <option value="M">{t("male")}</option>
-                    <option value="F">{t("female")}</option>
-                </FormSelect>
+                <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+                    <FormInput
+                        type="text"
+                        id="user"
+                        name="user"
+                        placeholder={t("fullName")}
+                        label={t("fullName")}
+                        value={
+                            session.searchParams.user !== "User"
+                                ? session.searchParams.user
+                                : undefined
+                        }
+                        onChange={e =>
+                            session.updateSearchParams({ user: e.target.value })
+                        }
+                    />
+
+                    <FormSelect
+                        id="gender"
+                        name="gender"
+                        label={t("gender")}
+                        value={session.searchParams.gender}
+                        onChange={e =>
+                            session.updateSearchParams({
+                                gender: e.target.value as "M" | "F",
+                            })
+                        }>
+                        <option value="M">{t("male")}</option>
+                        <option value="F">{t("female")}</option>
+                    </FormSelect>
+                </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <FormInput
@@ -109,6 +122,7 @@ export default function KundliForm() {
                     <FormInput
                         label={t("timeOfBirth")}
                         type="time"
+                        step={1}
                         id="time"
                         name="time"
                         value={session.searchParams.time}
@@ -144,59 +158,23 @@ export default function KundliForm() {
                                 border: "1px solid var(--c-border-s)",
                                 background: "var(--c-surface)",
                             }}>
-                            {filteredCities.map(([city, lat, lon, tz], idx) => (
-                                <div
-                                    key={idx}
-                                    id={`${city}|${lat}|${lon}|${tz}`}
-                                    className="cursor-pointer border-b p-3 text-sm last:border-b-0"
-                                    style={{
-                                        borderColor: "var(--c-border)",
-                                        color: "var(--c-text)",
-                                    }}
-                                    onMouseEnter={e => {
-                                        (
-                                            e.currentTarget as HTMLDivElement
-                                        ).style.background = "var(--c-warm)";
-                                    }}
-                                    onMouseLeave={e => {
-                                        (
-                                            e.currentTarget as HTMLDivElement
-                                        ).style.background = "var(--c-surface)";
-                                    }}
-                                    onClick={e => {
-                                        const [city, lat, lon, tznm] =
-                                            e.currentTarget.id.split("|");
+                            {filteredCities.map(([city, lat, lon, tznm]) => (
+                                <button
+                                    type="button"
+                                    key={`${city}:${lat}:${lon}`}
+                                    className="block w-full cursor-pointer border-b border-[var(--c-border)] p-3 text-left text-sm last:border-b-0 hover:bg-[var(--c-warm)] focus-visible:bg-[var(--c-warm)]"
+                                    onClick={() => {
                                         session.updateSearchParams({
                                             city,
-                                            lat: parseFloat(lat),
-                                            lon: parseFloat(lon),
+                                            lat,
+                                            lon,
                                             tznm,
                                             tz: timezone_database[tznm],
                                         });
                                         setFilteredCities([]);
                                     }}>
-                                    {city
-                                        .split(
-                                            new RegExp(
-                                                `(${session.searchParams.city})`,
-                                                "gi"
-                                            )
-                                        )
-                                        .map((part, i) =>
-                                            part.toLowerCase() ===
-                                            session.searchParams.city.toLowerCase() ? (
-                                                <strong
-                                                    key={i}
-                                                    style={{
-                                                        color: "var(--c-primary)",
-                                                    }}>
-                                                    {part}
-                                                </strong>
-                                            ) : (
-                                                part
-                                            )
-                                        )}
-                                </div>
+                                    {city}
+                                </button>
                             ))}
                         </div>
                     )}
@@ -208,13 +186,16 @@ export default function KundliForm() {
                             border: "1px solid var(--c-border)",
                         }}>
                         <p style={{ color: "var(--c-text-2)" }}>
-                            <FaMapMarkerAlt className="inline-block h-3 w-3 mr-1 align-middle" /> {t("cityTip")}
+                            <FaMapMarkerAlt className="mr-1 inline-block h-3 w-3 align-middle" />{" "}
+                            {t("cityTip")}
                         </p>
                         <p style={{ color: "var(--c-text-m)" }}>
-                            <FaMapPin className="inline-block h-3 w-3 mr-1 align-middle" /> {t("cityTip2")}
+                            <FaMapPin className="mr-1 inline-block h-3 w-3 align-middle" />{" "}
+                            {t("cityTip2")}
                         </p>
                         <p style={{ color: "var(--c-text-m)" }}>
-                            <FaCheckCircle className="inline-block h-3 w-3 mr-1 align-middle" /> {t("cityTip3")}
+                            <FaCheckCircle className="mr-1 inline-block h-3 w-3 align-middle" />{" "}
+                            {t("cityTip3")}
                         </p>
                     </div>
                 </div>
@@ -246,16 +227,11 @@ export default function KundliForm() {
                             }}>
                             <FormSelect
                                 label={t("timezone")}
-                                id="tz"
-                                name="tz"
-                                value={formatTimezoneOffset(
-                                    session.searchParams.tznm,
-                                    session.searchParams.tz
-                                )}
+                                id="tznm"
+                                name="tznm"
+                                value={session.searchParams.tznm}
                                 onChange={e => {
-                                    const tznm = e.target.value
-                                        .split("[")[0]
-                                        .trim();
+                                    const tznm = e.target.value;
                                     session.updateSearchParams({
                                         tznm,
                                         tz: timezone_database[tznm],
@@ -268,9 +244,7 @@ export default function KundliForm() {
                                             tz_offset
                                         );
                                         return (
-                                            <option
-                                                key={tznm}
-                                                value={formatted}>
+                                            <option key={tznm} value={tznm}>
                                                 {formatted}
                                             </option>
                                         );
@@ -285,7 +259,13 @@ export default function KundliForm() {
                                     type="number"
                                     label={t("latitude")}
                                     placeholder="22.75"
-                                    value={session.searchParams.lat || ""}
+                                    value={
+                                        Number.isFinite(
+                                            session.searchParams.lat
+                                        )
+                                            ? session.searchParams.lat
+                                            : ""
+                                    }
                                     onChange={e =>
                                         session.updateSearchParams({
                                             lat: parseFloat(e.target.value),
@@ -301,7 +281,13 @@ export default function KundliForm() {
                                     type="number"
                                     label={t("longitude")}
                                     placeholder="77.72"
-                                    value={session.searchParams.lon || ""}
+                                    value={
+                                        Number.isFinite(
+                                            session.searchParams.lon
+                                        )
+                                            ? session.searchParams.lon
+                                            : ""
+                                    }
                                     onChange={e =>
                                         session.updateSearchParams({
                                             lon: parseFloat(e.target.value),

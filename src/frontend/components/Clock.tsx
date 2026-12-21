@@ -24,6 +24,7 @@ export default function Clock(input: Props) {
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"
+            className="h-auto max-w-full"
             width={size}
             height={size}
             viewBox={`${-padding} ${-padding} ${size + padding * 2} ${size + padding * 2}`}

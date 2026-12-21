@@ -167,11 +167,11 @@ const searchParamKeys: (keyof ISearchParams)[] = [
 
 /**
  * Updates the browser URL with new search parameters without page reload.
- * Replaces current history state to avoid navigation issues.
+ * Records page navigation while keeping field edits out of browser history.
  *
  * @param {ISearchParams} params - Complete search parameters object
  */
-export function updateURL(params: ISearchParams): void {
+export function updateURL(params: ISearchParams, pageChanged = false): void {
     const searchParams = new URLSearchParams(
         searchParamKeys.map(key => [key, String(params[key])])
     );
@@ -180,7 +180,11 @@ export function updateURL(params: ISearchParams): void {
     const newUrl = `${window.location.pathname}${searchString ? "?" + searchString : ""}`;
 
     if (newUrl !== window.location.pathname + window.location.search) {
-        window.history.replaceState(null, "", newUrl);
+        if (pageChanged) {
+            window.history.pushState(null, "", newUrl);
+        } else {
+            window.history.replaceState(null, "", newUrl);
+        }
     }
 }
 

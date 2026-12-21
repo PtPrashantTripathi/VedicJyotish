@@ -15,7 +15,7 @@ export default function FormSelect({
     return (
         <div>
             <label
-                className="mb-2 block text-sm font-medium text-slate-600"
+                className="mb-1.5 block text-xs font-semibold tracking-wide text-[var(--c-text-2)] uppercase"
                 htmlFor={id}>
                 {label}
             </label>
@@ -23,7 +23,7 @@ export default function FormSelect({
                 {...props}
                 id={id}
                 // Merges the base styles with any custom classes passed in
-                className={`w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-700 shadow-sm transition-colors duration-200 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 ${props.className ?? ""}`}>
+                className={`w-full rounded-xl border border-[var(--c-border-s)] bg-[var(--c-surface)] px-4 py-3 text-sm text-[var(--c-text)] shadow-sm transition-colors duration-200 focus:border-[var(--c-primary)] ${props.className ?? ""}`}>
                 {children}
             </select>
         </div>

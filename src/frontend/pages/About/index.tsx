@@ -1,8 +1,12 @@
+import ToolPageBanner from "src/frontend/components/ToolPageBanner";
 import React from "react";
 
 export default function About() {
     return (
-        <section className="space-y-8 p-4 md:p-8">
+        <section className="space-y-8">
+            <ToolPageBanner title="About Vedic Jyotish" hindi="ज्योतिष परिचय">
+                A guide to the Panchang and traditional Indian astrology.
+            </ToolPageBanner>
             {/* --- Section: The Panchang --- */}
             <section className="space-y-6">
                 <h2 className="border-b-2 border-indigo-200 pb-2 text-3xl font-semibold text-gray-800">

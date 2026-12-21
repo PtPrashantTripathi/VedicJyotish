@@ -1,3 +1,4 @@
+import ToolPageBanner from "src/frontend/components/ToolPageBanner";
 import { DateTime } from "luxon";
 import { useEffect, useMemo, useState } from "react";
 import Clock from "src/frontend/components/Clock";
@@ -44,11 +45,11 @@ export default function HinduTime() {
     }, [tjd_ut, today_sun.rise_jd]);
 
     return (
-        <div className="font-inter flex flex-col items-center justify-center p-4" style={{ background: "var(--c-bg)" }}>
-            <div className="flex w-full max-w-lg flex-col items-center justify-center rounded-xl p-6 shadow-xl" style={{ background: "var(--c-surface)", border: "1px solid var(--c-border)" }}>
-                <h1 className="mb-4 text-2xl font-semibold" style={{ color: "var(--c-maroon)" }}>
-                    Hindu Time
-                </h1>
+        <div>
+            <ToolPageBanner title="Hindu Time" hindi="हिन्दू समय">
+                Traditional time in ghati, pala and vipala for {session.searchParams.city}.
+            </ToolPageBanner>
+            <div className="mx-auto flex w-full max-w-lg flex-col items-center rounded-2xl border border-[var(--c-border)] bg-white p-5">
                 <Clock today_sun={today_sun} hinduTime={hinduTime} />
 
                 <div className="mt-6 flex flex-col items-center gap-2 text-center">

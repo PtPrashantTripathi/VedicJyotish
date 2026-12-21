@@ -102,7 +102,10 @@ export function useSessionState() {
                         ([key, value]) => prev.searchParams[key] !== value
                     )
                 )
-                    updateURL(updated.searchParams);
+                    updateURL(
+                        updated.searchParams,
+                        prev.searchParams.page !== updated.searchParams.page
+                    );
 
                 return updated;
             });

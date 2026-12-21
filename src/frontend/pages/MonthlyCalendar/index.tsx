@@ -1,3 +1,4 @@
+import ToolPageBanner from "src/frontend/components/ToolPageBanner";
 import { DateTime } from "luxon";
 import { useMemo, useState } from "react";
 import { FaArrowLeft, FaArrowRight, FaSun } from "react-icons/fa";
@@ -83,23 +84,9 @@ export default function MonthlyCalendar() {
             className="min-h-screen pb-4"
             style={{ background: "var(--c-bg)" }}>
             {/* Page header */}
-            <div
-                className="mb-4 overflow-hidden rounded-2xl px-4 py-4"
-                style={{
-                    background:
-                        "linear-gradient(135deg, #D4A373 0%, #4A3B32 100%)",
-                    boxShadow: "0 4px 20px rgba(212,163,115,0.28)",
-                }}>
-                <p className="text-[10px] font-semibold tracking-widest text-white/60 uppercase">
-                    मासिक
-                </p>
-                <h1 className="mt-0.5 text-xl font-bold text-white">
-                    {t("monthlyCalendar")}
-                </h1>
-                <p className="mt-0.5 text-xs text-white/70">
-                    {session.searchParams.city}
-                </p>
-            </div>
+            <ToolPageBanner title={t("monthlyCalendar")} hindi="हिन्दू पंचांग">
+                {session.searchParams.city}
+            </ToolPageBanner>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 {/* ── Left Panel: Day Details ── */}
