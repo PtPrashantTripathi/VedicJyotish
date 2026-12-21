@@ -1,155 +1,141 @@
-<p align="center"><a href="https://ptprashanttripathi.github.io/linkpe"><img alt="linkpe app" src="https://raw.githubusercontent.com/PtPrashantTripathi/linkpe/main/img/logo.png" width="300vw"/></a></p>
+# Vedic Jyotish
+
 <p align="center">
- <a href="https://github.com/PtPrashantTripathi"><img alt="Devloper" src="https://img.shields.io/badge/Devloper-Pt.%20Prashant%20Tripathi-Success.svg?style=flat-square"/></a>
- <a href="https://github.com/PtPrashantTripathi/linkpe/releases"><img alt="GitHub release" src="https://img.shields.io/github/release/PtPrashantTripathi/linkpe.svg?style=flat-square"/></a>
- <a href="https://github.com/PtPrashantTripathi/linkpe/releases"><img alt="GitHub Release Date" src="https://img.shields.io/github/release-date/PtPrashantTripathi/linkpe.svg?style=flat-square"/></a>
- <a href="https://github.com/PtPrashantTripathi/linkpe/LICENSE"><img alt="License" src="https://img.shields.io/github/license/PtPrashantTripathi/linkpe.svg?style=flat-square"/></a>
- <a href="https://github.com/PtPrashantTripathi/linkpe/commits"><img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/PtPrashantTripathi/linkpe.svg?style=flat-square"/></a>
- <a href="https://ptprashanttripathi.github.io/linkpe"><img alt="Website Status" src="https://img.shields.io/website/http/ptprashanttripathi.github.io/linkpe.svg?down_message=Down&up_message=Online&style=flat-square"/></a>
- <a href="https://github.com/PtPrashantTripathi/linkpe/stargazers"><img alt="stars-shield" src="https://img.shields.io/github/stars/ptprashanttripathi/linkpe.svg?style=flat-square"/></a>
- <a href="https://github.com/PtPrashantTripathi/linkpe/network/members"><img alt="forks-shield" src="https://img.shields.io/github/forks/ptprashanttripathi/linkpe.svg?style=flat-square"/></a>
- <a href="https://github.com/PtPrashantTripathi/linkpe/issues"><img alt="issues-shield" src="https://img.shields.io/github/issues/ptprashanttripathi/linkpe.svg?style=flat-square"/></a>
- <a href="https://github.com/PtPrashantTripathi/linkpe/graphs/contributors"><img alt="contributors-shield" src="https://img.shields.io/github/contributors/ptprashanttripathi/linkpe.svg?style=flat-square"/></a>
- <a href="https://github.com/PtPrashantTripathi/linkpe/graphs/traffic"><img alt="Total-Downlode" src="https://img.shields.io/github/downloads/PtPrashantTripathi/linkpe/total.svg?style=flat-square"/></a>
-</p>
-<p align="center">
- <a href="https://ptprashanttripathi.github.io/linkpe">View Demo</a>·
- <a href="https://github.com/PtPrashantTripathi/linkpe/issues/new/choose">Report Bug</a>·
- <a href="https://github.com/PtPrashantTripathi/linkpe/issues/new/choose">Request Feature</a>
-</p>
-<p align="center">
- <i>Loved the tool? Please consider <a href="https://paypal.me/ptprashanttripathi/100">donating</a> 💸 to help it improve!</i><br>
- <a href="https://paypal.me/PtPrashantTripathi"><img height='23' src="https://img.shields.io/badge/support-PayPal-blue?logo=PayPal&style=flat-square&label=Donate" alt="Donate"/></a>
- <a href='https://ko-fi.com/ptprashanttripathi' target='_blank'><img height='23' width="100" src='https://cdn.ko-fi.com/cdn/kofi3.png?v=2' alt='Buy Coffee for ptprashanttripathi' /></a>
- <a href="https://www.buymeacoffee.com/ptprashant09" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="23" width="100" style="border-radius:1px" /></a>
- <a href="https://ptprashanttripathi.github.io/linkpe?pa=pt1998@ybl&pn=Pt.+Prashant+Tripati" target="_blank"><img src="https://raw.githubusercontent.com/PtPrashantTripathi/linkpe/main/img/linkpebadge.svg" alt="Support Via UPI" height="23" style="border-radius:1px" /></a>
+  <img
+    src="https://raw.githubusercontent.com/PtPrashantTripathi/VedicJyotish/main/public/assets/icon/icon-512x512.png"
+    alt="Vedic Jyotish"
+    width="180"
+  />
 </p>
 
-## About
+<p align="center">
+  <strong>Birth chart, Panchang, Kundli matching, and Hindu time calculations</strong>
+</p>
 
-> This a Android app for The Astrological services based upon the "Indian
-> Astrology aka Vedic Astrology or Jyotish", this android app help user to get
-> answers for Problem of his or her life with astrology. It also provide
-> solution of problem from your Bhagyank(Lucky Number). It is Simple but
-> Effective android app. I am not responsible in any way for any adverse
-> consequences. Because Astrology has its limitations.
+<p align="center">
+  <a href="https://ptprashanttripathi.github.io/VedicJyotish/">View the app</a>
+  · <a href="https://github.com/PtPrashantTripathi/VedicJyotish/issues/new/choose">Report a bug</a>
+  · <a href="https://github.com/PtPrashantTripathi/VedicJyotish/issues/new/choose">Request a feature</a>
+</p>
 
-## 📜 License and Attribution
+<p align="center">
+  <a href="https://ptprashanttripathi.github.io/VedicJyotish/"><img alt="Website status" src="https://img.shields.io/website?url=https%3A%2F%2Fptprashanttripathi.github.io%2FVedicJyotish%2F&style=flat-square"></a>
+  <a href="https://github.com/PtPrashantTripathi/VedicJyotish/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/PtPrashantTripathi/VedicJyotish?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/PtPrashantTripathi/VedicJyotish?style=flat-square"></a>
+  <a href="https://github.com/PtPrashantTripathi/VedicJyotish/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/PtPrashantTripathi/VedicJyotish?style=flat-square"></a>
+  <a href="https://github.com/PtPrashantTripathi/VedicJyotish/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/PtPrashantTripathi/VedicJyotish?style=flat-square"></a>
+</p>
 
-This project uses external datasets and libraries under their respective open
-licenses. Below are the attributions and licensing details.
+## Features
 
-### 🌍 Geo Graphical Data Attribution
+- **Janam Kundli:** Generate birth charts, planetary placements, Vargas, Yogas,
+  Ashtakavarga, house analysis, and Vimshottari Dasha periods.
+- **Daily Panchang:** Calculate Tithi, Nakshatra, Yoga, Karana, sunrise, sunset,
+  and auspicious and inauspicious time windows.
+- **Monthly Panchang:** Review month-level dates, Sankranti, festivals, and
+  daily Panchang details.
+- **Kundli Matching:** Compare charts and calculate traditional compatibility
+  factors for partnerships.
+- **Hindu Time:** Calculate Ghati and Istakalin time values for a selected
+  location and date.
+- **Bilingual interface:** Use the app in Hindi or English.
+- **Shareable reports:** Copy or share Kundli results and generated reports.
 
-This project includes geographical data files sourced from the
-[GeoNames](https://www.geonames.org/) project located at:
+## Built with
 
-- `tools/geonames/`
+- React and TypeScript
+- Vite
+- Tailwind CSS
+- Luxon
+- Swiss Ephemeris (WebAssembly)
 
-These datasets are licensed under the
-**[Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/)**.
+## Getting started
 
-> As required by the license, we gratefully acknowledge the GeoNames project as
-> the source of this data.
+### Prerequisites
 
-### 🌌 Swiss Ephemeris License Notice
+- Node.js 22 or newer
+- pnpm 10 or newer
 
-This project uses the **Swiss Ephemeris** (compiled to WebAssembly) for
-astronomical calculations. The source C code for Swiss Ephemeris is located at:
-
-- `src/services/swisseph-wasm/swisseph-lib/`
-
-Swiss Ephemeris is developed and maintained by **Astrodienst AG** and is made
-available under a **dual licensing model**:
-
-- [GNU Affero General Public License (AGPL) v3](https://www.gnu.org/licenses/agpl-3.0.html),
-  or
-- [Swiss Ephemeris Professional License](https://www.astro.com/swisseph/)
-
-This project adopts the **AGPL v3 license** as permitted by the terms of use.
-
-> Swiss Ephemeris © 1997–2021 Astrodienst AG, Switzerland. Authors: **Dieter
-> Koch** and **Alois Treindl**. All rights reserved by Astrodienst AG.
-
-Per license requirements:
-
-- The Swiss Ephemeris is used with no warranty of any kind.
-- This notice and all copyright statements are preserved.
-- The names of the authors or Astrodienst may not be used to promote this
-  project.
-
-## Local development
-
-After cloning, initialize the JavaScript submodules and start the app.
+### Run locally
 
 ```sh
+git clone https://github.com/PtPrashantTripathi/VedicJyotish.git
+cd VedicJyotish
 git submodule update --init --recursive
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-## 🍰 Contributing
+Open the local URL printed by Vite, usually `http://localhost:5173`.
 
-Please contribute using
-[GitHub Flow](https://guides.github.com/introduction/flow). Create a branch, add
-commits, and
-[open a pull request](https://github.com/ptprashanttripathi/linkpe/compare).
+### Available commands
 
-Please read [`CONTRIBUTING`](CONTRIBUTING.md) for details on our
-[`CODE OF CONDUCT`](CODE_OF_CONDUCT.md), and the process for submitting pull
-requests to us.
+```sh
+pnpm dev             # Start the development server
+pnpm build           # Run the type build and create a production build
+pnpm preview         # Preview the production build
+pnpm typecheck       # Check TypeScript types
+pnpm lint            # Run ESLint
+pnpm format          # Format JavaScript and Python files
+pnpm build:database  # Regenerate the location database
+```
 
-## 💻 Built with
+## Tests
 
-- [Bootstrap](https://www.getbootstrap.com/)
-- [NODE.js](https://www.axios.com)
-- [qrious](https://jquery.com/)
+Run the Node test suite with:
 
-## 🙏 Support
+```sh
+node --test tests/*.test.mjs
+```
 
-<p align="left">
-<a href="https://www.paypal.me/ptprashanttripathi"><img src="https://ionicabizau.github.io/badges/paypal.svg" alt="sponsor github profile"/>
-</a>
-<a href="https://ptprashanttripathi.github.io/linkpe?pa=pt1998@ybl&pn=PtPrashantTripathi">
-<img src="https://raw.githubusercontent.com/PtPrashantTripathi/linkpe/main/img/linkpebadge.svg" alt=""/>
-</a>
-</p>
-<p align="left">
-  <a href='https://ko-fi.com/ptprashanttripathi' target='_blank'><img height='23' width="100" src='https://cdn.ko-fi.com/cdn/kofi3.png?v=2' alt='Buy Coffee for ptprashanttripathi' />
-  </a>
-  <a href="https://www.buymeacoffee.com/ptprashant09" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="23" width="100" style="border-radius:2px" />
-</p>
+## Project structure
 
-## Contributors ✨
+```text
+src/frontend/                  React interface and pages
+src/backend/services/          Astrology and Panchang calculations
+src/backend/types/             Shared TypeScript types
+public/assets/                 Ephemeris data, databases, and icons
+tests/                         Node test suites
+docs/                          Calculation documentation
+tools/                         Database and utility scripts
+khagol/                        Standalone astronomy visualizations
+```
 
-<table>
- <tr>
-  <th align="center">
-    <a href="https://github.com/ptprashanttripathi">
-     <sub><b>Pt. Prashant Tripathi</b></sub>
-    </a>
-  </th>
-   </tr>
-  <tr>
-  <td align="center">
-   <a href="https://github.com/ptprashanttripathi">
-    <img src="https://avatars2.githubusercontent.com/u/26687933?s=200&v=4" width="100px;" alt=""/>
-   </a>
-  </td>
- </tr>
-</table>
+## Data and licensing
 
-## Questions and Feedback
+This project is licensed under the terms described in
+[LICENSE](LICENSE).
 
-**Please contact me using one of the following:**
+The astronomical calculations use Swiss Ephemeris, developed and maintained by
+Astrodienst AG. Swiss Ephemeris is distributed under a dual-license model:
+[AGPL v3](https://www.gnu.org/licenses/agpl-3.0.html) or a
+[Swiss Ephemeris Professional License](https://www.astro.com/swisseph/).
 
-[![https://twitter.com/ptprashant09](https://img.shields.io/badge/twitter-%231DA1F2.svg?&style=for-the-badge&logo=twitter&logoColor=white)](https://twitter.com/ptprashant09)
-[![https://www.linkedin.com/in/ptprashanttripathi](https://img.shields.io/badge/linkedin-%230077B5.svg?&style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ptprashanttripathi/)
-[![https://www.instagram.com/ptprashanttripathi](https://img.shields.io/badge/instagram-%23E4405F.svg?&style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/ptprashanttripathi/)
-[![https://t.me/ptprashanttripathi](https://img.shields.io/badge/telegram-%233498DB.svg?&style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/ptprashanttripathi/)
-[![https://www.facebook.com/ptprashanttripathi](https://img.shields.io/badge/facebook-%231877F2.svg?&style=for-the-badge&logo=facebook&logoColor=white)](https://www.facebook.com/ptprashanttripathi)
-[![https://dev.to/ptprashanttripathi](https://img.shields.io/badge/DEV.TO-%230A0A0A.svg?&style=for-the-badge&logo=dev-dot-to&logoColor=white)](https://dev.to/ptprashanttripathi)
+Geographical location data includes data from
+[GeoNames](https://www.geonames.org/), used under the
+[Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/).
 
-<p align="center">  
-<hr>Developed with ❤️ in India 🇮🇳
+## Contributing
+
+Contributions are welcome. Please use a branch and open a pull request:
+
+1. Fork the repository.
+2. Create a focused branch.
+3. Add or update tests for behavioral changes.
+4. Run `pnpm typecheck` and `pnpm lint`.
+5. Open a pull request against `main`.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before contributing.
+
+## Support
+
+If Vedic Jyotish is useful to you, the best ways to support the project are to
+star the repository, report issues, and contribute improvements.
+
+Astrological calculations are informational and should not replace
+professional medical, financial, legal, or other expert advice.
+
+<p align="center">
+  Developed with care in India
 </p>
